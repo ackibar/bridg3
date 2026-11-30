@@ -35,7 +35,7 @@ C="$PAKET/Contents"
 pl() { /usr/libexec/PlistBuddy -c "Set :$2 $3" "$1" >/dev/null 2>&1 || /usr/libexec/PlistBuddy -c "Add :$2 string $3" "$1"; }
 mv "$C/MacOS/Electron" "$C/MacOS/Bridg3"
 P="$C/Info.plist"
-SURUM=$(/usr/bin/plutil -extract version raw -o - "$DEPO/masaustu/package.json" 2>/dev/null || echo 0.1.0)
+SURUM=$(/usr/bin/plutil -extract version raw -o - "$DEPO/masaustu/package.json" 2>/dev/null || echo 0.1.1)
 pl "$P" CFBundleExecutable Bridg3
 pl "$P" CFBundleName Bridg3
 pl "$P" CFBundleDisplayName Bridg3

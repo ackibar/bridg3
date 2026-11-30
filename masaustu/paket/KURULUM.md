@@ -56,7 +56,7 @@ Oturum özeti ve otomatik arşiv kapalı gelir. Bunlar açılırsa oturum metni 
 Her dosyanın yanında `.sha256` uzantılı küçük bir dosya var. Terminal'de bu klasöre girip şunu yazarsan dosyanın yolda bozulmadığını görürsün (adı indirdiğin dosyaya göre değiştir):
 
 ```
-shasum -a 256 -c Bridg3-0.1.0-kendi-arm64.dmg.sha256
+shasum -a 256 -c Bridg3-0.1.1-kendi-arm64.dmg.sha256
 ```
 
 Sonuçta "OK" yazıyorsa dosya sağlamdır.

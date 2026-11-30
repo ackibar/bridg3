@@ -259,7 +259,7 @@ async function isle(m, yazici = yaz, istemci = istemciAl()) {
       return yanit({
         protocolVersion: m.params?.protocolVersion || '2025-06-18',
         capabilities: { tools: {} },
-        serverInfo: { name: SUNUCU_ADI, version: '0.1.0' },
+        serverInfo: { name: SUNUCU_ADI, version: '0.1.1' },
       });
     case 'ping':
       return yanit({});

@@ -448,7 +448,7 @@ async function isle(m) {
       return yanit({
         protocolVersion: m.params?.protocolVersion || '2025-06-18',
         capabilities: { tools: {} },
-        serverInfo: { name: 'cihaz-koprusu', version: '0.1.0' },
+        serverInfo: { name: 'cihaz-koprusu', version: '0.1.1' },
       });
     case 'ping': return yanit({});
     case 'tools/list': return yanit({ tools: ARACLAR });

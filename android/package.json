@@ -1,6 +1,6 @@
 {
   "name": "bridg3",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Bridg3: Cihaz Köprüsü'nün Android uygulaması (Capacitor kabuğu, arayüz ../sunucu/public)",
   "scripts": {

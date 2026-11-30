@@ -85,7 +85,7 @@ if ($eksik) {
 # Kaynak bozuksa bile baslatici.js buradan yüklenir ve son sağlam kopyaya (~/.cihaz-koprusu-masaustu/saglam/) düşer.
 $paketKaynagi = Join-Path $Masaustu 'package.json'
 $surum = try { (Get-Content -Raw $paketKaynagi | ConvertFrom-Json).version } catch { $null }
-if (-not $surum) { $surum = '0.1.0' }
+if (-not $surum) { $surum = '0.1.1' }
 $paketMetin = "{ `"name`": `"bridg3-masaustu`", `"productName`": `"Bridg3`", `"version`": `"$surum`", `"private`": true, `"main`": `"index.js`" }"
 $ozelKaynak = if ($PSBoundParameters.ContainsKey('Masaustu')) { $Masaustu | ConvertTo-Json } else { 'null' }
 $indexMetin = @"
