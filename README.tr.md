@@ -22,7 +22,7 @@ Her maddede yeni kurulumda açık mı kapalı mı olduğu yazar. Ayar adları uy
   - Otomatik dağıtım: **kapalı**. Açılınca bekleyen işler on dakikada bir boş işçilere gider.
   - Vites (otomatik, sakin, tam gaz): **otomatik**. Kalan kotaya göre işçilerin ne kadar yoğun kullanılacağını belirler.
   - Rutinler: **kapalı**. Açılınca abonelikli işçideki bir rutin en sık 30 dakikada bir çalışır.
-  - Aynı anda iş: abonelikli her CLI işçisi için **1**, 2'ye çıkarılabilir. API işçilerinde sınır yok.
+  - Aynı anda iş: abonelik hesabı başına, tüm bilgisayarlarda toplam **1**, 2'ye çıkarılabilir. API işçilerinde sınır yok.
   - Saatlik iş sınırı: kotası okunamayan abonelikli işçi için **20**.
   - Telefondan terminal: **kapalı**.
 - **Yerleşik terminal.** Masaüstü uygulamasında "Bu bilgisayar" için bir terminal var. Ayarlar > Terminal hedefleri'ne bir SSH hedefi ekleyerek başka bir bilgisayarda kabuk açabilirsin (hedef parolasız anahtarla girişe izin vermeli). Bu yalnız bir terminaldir; iki Bridg3 bilgisayarı birbiriyle SSH ile değil, yukarıdaki eşleşmeyle konuşur. Telefondan gelen her komut güvenilir bir telefonca imzalanır ve `terminal.log` dosyasına yazılır.
@@ -38,8 +38,9 @@ Bridg3 sağlayıcıların kurallarına uyacak şekilde yapıldı:
 
 - **Yalnız resmi CLI'lar.** Abonelikli işçiler sağlayıcının kendi programını çalıştırır (`claude -p`, `codex exec`, `gemini -p`). Bridg3 giriş anahtarını hiçbir zaman okumaz, kopyalamaz, başka araca vermez; başlattığı programların ortamından `CLAUDE_CODE_OAUTH_TOKEN` gibi anahtar değişkenlerini siler.
 - **Her şirkete tek bağlantı.** Anthropic: Claude Code ya da Claude API. OpenAI: Codex ya da OpenAI API adresi. Google: Gemini CLI ya da Gemini API. Biri bağlıyken aynı şirketin öteki seçeneği pasif görünür; ikinci hesap seçeneği yoktur. Bir bağlantının içinde model seçmek (örneğin Opus ya da Sonnet) sana kalmış.
+- **Her bilgisayarda kendi hesabın.** İkinci bilgisayarda her CLI'a ilkinde kullandığın hesapla giriş yap. Hesabı başkasıyla paylaşma. Aynı anda iş sınırı tüm bilgisayarlarda hesap başına sayılır; iki bilgisayar bir aboneliğin yükünü ikiye katlamaz.
 - **OpenCode içinde abonelik girişi yok.** OpenCode'da Claude ya da ChatGPT abonelik giriş eklentisi varsa OpenCode işçisi eklenmez; `anthropic/*` ve `openai/*` modelleri ona hiç verilmez.
-- **Varsayılan olarak ölçülü.** Abonelikli her işçi aynı anda tek iş yapar; kota %80'i geçince yeni iş gitmez; oran sınırı hatasından sonra kota sıfırlanana (ya da bir saat) kadar bekler; otomatik yeniden deneme yoktur; otomatik dağıtım ve rutinler kapalı başlar.
+- **Varsayılan olarak ölçülü.** Her abonelik hesabı tüm bilgisayarlarda toplam aynı anda tek iş yapar; kota %80'i geçince yeni iş gitmez; oran sınırı hatasından sonra kota sıfırlanana (ya da bir saat) kadar bekler; otomatik yeniden deneme yoktur; otomatik dağıtım ve rutinler kapalı başlar.
 - **Antigravity yok.** Bridg3 Google Antigravity'yi çalıştırmaz ve kotasını kullanmaz. Gemini için Gemini CLI'ı ya da Gemini API'yi kullan.
 
 Sağlayıcılar kurallarını değiştirebilir; kendi planının şartlarına bak.

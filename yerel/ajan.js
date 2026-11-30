@@ -57,7 +57,9 @@ function onayIste(dizin, ayar, k, g, gunluk, secenek = {}) {
     ...(Number(ayar?.onay_sure_sn) > 0 ? { sureMs: Number(ayar.onay_sure_sn) * 1000 } : {}), ...secenek });
 }
 
-async function gorevSor(dizin, ayar, k, g, gunluk, otomatik, baslat) {
+// baslatEki (kendi kipi, kural E1): () → { abonelik, sinir } | null; "basladi" isteğine eklenir. Sunucu hesabı dolu bulursa
+// (409 abonelik_dolu) görev bekliyor kalır: hesapDolu(g) ertelemeyi yapar, oturum açılmaz.
+async function gorevSor(dizin, ayar, k, g, gunluk, otomatik, baslat, { baslatEki = null, hesapDolu = null } = {}) {
   const cevap = otomatik ? 'basla' : await onayIste(dizin, ayar, k, g, gunluk);
   if (cevap === 'artik') return gunluk(dizin, 'görev artık bekliyor değil', g.id);
   if (!cevap) {
@@ -71,7 +73,13 @@ async function gorevSor(dizin, ayar, k, g, gunluk, otomatik, baslat) {
   // Görevin ekleri önceden indirildi (aşağıdaki dosya döngüsü); yolları istemle birlikte verilir.
   const d = durumlar.get(dizin);
   const ekler = [...d.indirilen.entries()].filter(([, f]) => f.gorev === g.id).map(([yol]) => yol);
-  await k.gorevGuncelle(g.id, 'basladi', `Arka planda ${TUR_ADI[ayar.tur] || 'Claude'} oturumu açıldı.`);
+  const ek = typeof baslatEki === 'function' ? baslatEki() : null;
+  try {
+    await k.gorevGuncelle(g.id, 'basladi', `Arka planda ${TUR_ADI[ayar.tur] || 'Claude'} oturumu açıldı.`, ek || undefined);
+  } catch (e) {
+    if (e?.kod === 'abonelik_dolu' && typeof hesapDolu === 'function') return hesapDolu(g, e);
+    throw e;
+  }
   baslat(dizin, ayar, g, gorevIstemi(g, ekler, g.kutuphane ? await k.kutuphaneMetinleri(g.kutuphane, g) : null));
   gunluk(dizin, 'görev başladı', g.id);
 }
@@ -91,7 +99,9 @@ function dosyaGeldi(dizin, yol, f) { const d = durumu(dizin); d.indirilen.set(yo
 // yerel: hızlı yerel tur (yerel dosya izlemesinden); sunucuya gitmez, yalnız Mac içi görevlere bakar.
 // kapi (kendi kipi, yerel/kural-e.js): (g, bekleyen) → null ya da { neden, ms, ret? }. Engelli görev başlamaz:
 // ms sonra yeniden bakılmak üzere ertelenir (bekliyor kalır), ret ise reddedilir. basladi: görev başlatılırken (g).
-async function tur(dizin, ayar, gunluk, baslat, indi, { yerel = false, kapi = null, basladi = null } = {}) {
+// baslatEki: kendi kipinde "basladi" isteğine kural E1 alanları (servis.js guvenliSecenek). kapi üçüncü bağımsız değişken
+// olarak sunucu durumunu (r: abonelikIsleri) alır.
+async function tur(dizin, ayar, gunluk, baslat, indi, { yerel = false, kapi = null, basladi = null, baslatEki = null } = {}) {
   if (typeof baslat !== 'function') return;
   const baslatici = typeof basladi === 'function' ? (d0, a0, g0, i0) => { try { basladi(g0); } catch {} return baslat(d0, a0, g0, i0); } : baslat;
   const d = durumu(dizin);
@@ -112,7 +122,7 @@ async function tur(dizin, ayar, gunluk, baslat, indi, { yerel = false, kapi = nu
     // yeni servisin görevi yeniden ele almasını engellememelidir.
     d.gorevler.add(g.id);
     sinirla(d.gorevler);
-    gorevSor(dizin, ayar, k, g, gunluk, otomatik, baslatici).catch(e => gunluk(dizin, 'işçi görevi', g.id, e.message)).finally(() => d.soruluyor.delete(g.id));
+    gorevSor(dizin, ayar, k, g, gunluk, otomatik, baslatici, { baslatEki, hesapDolu }).catch(e => gunluk(dizin, 'işçi görevi', g.id, e.message)).finally(() => d.soruluyor.delete(g.id));
   };
   // Claude işçisinin hesabı oturum sınırındaysa (limit.js) görev başlatılmaz: ertelenen.json'a yazılır ve
   // sıfırlanınca aşağıda yeniden denenir. ayar.limit_yeniden_dene: false ise beklenmez (eski davranış).
@@ -129,7 +139,14 @@ async function tur(dizin, ayar, gunluk, baslat, indi, { yerel = false, kapi = nu
     limit.ertele(dizin, g.id, Date.now() + (Number(e.ms) > 0 ? Number(e.ms) : 60000), { ...onceki, kapi: true });
     gunluk(dizin, 'görev bekletiliyor', g.id, e.neden);
   };
-  const kapiSor = g => (typeof kapi === 'function' ? kapi(g, d.soruluyor.size) : null);
+  // Kural E1: başka bilgisayar aynı hesapla arada başlatmışsa sunucu "basladi"yı reddeder; onaylanmış görev onaysız
+  // yeniden denenmek üzere ertelenir (ertelemesiz yuvada bir sonraki turda yeniden ele alınır).
+  const hesapDolu = (g, e) => {
+    d.gorevler.delete(g.id);
+    if (ertelemeli) limit.ertele(dizin, g.id, Date.now() + 60000, { kapi: true, onayli: true });
+    gunluk(dizin, 'görev bekletiliyor', g.id, e?.message || 'abonelik hesabı dolu');
+  };
+  const kapiSor = g => (typeof kapi === 'function' ? kapi(g, d.soruluyor.size, r) : null);
   for (const g of r.gorevler) {
     if (g.kime !== ayar.cihaz || g.durum !== 'bekliyor' || d.soruluyor.has(g.id)) continue;
     // Ekli Mac içi görev: ekler hazır ve inmiş olmadan başlamaz (mcp/yerel-gorev.js ekHazirMi); süre aşımında eksiz başlar.
@@ -152,7 +169,7 @@ async function tur(dizin, ayar, gunluk, baslat, indi, { yerel = false, kapi = nu
       const engel = kapiSor(g);
       if (engel) { await engelle(g, engel, kayit); continue; }
       gunluk(dizin, 'oturum sınırı geçti, görev yeniden deneniyor', id);
-      basla({ ...g, onceki: kayit }, kayit.yarida ? true : await k.otomatikMi(g, r));
+      basla({ ...g, onceki: kayit }, kayit.yarida || kayit.onayli ? true : await k.otomatikMi(g, r));
     }
   }
 }

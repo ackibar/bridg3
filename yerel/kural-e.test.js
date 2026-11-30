@@ -184,3 +184,52 @@ test('kip: bizim kipinde kural E devrede değil (vitesKararlari düz vites.karar
     assert.equal(k.find(x => x.hesap === CX).vites, 'dur');
   });
 });
+
+// --- E1 hesap başına (tüm bilgisayarlar) ---
+test('E1 hesap kimliği: şirket + işçi türü; API ve OpenCode yuvası hesap vermez', () => {
+  kipte('kendi', () => {
+    assert.equal(G.hesapKimligi({ cihaz: 'Studyo' }), 'anthropic:claude');
+    assert.equal(G.hesapKimligi({ cihaz: 'Ev-CX', tur: 'codex' }), 'openai:codex');
+    assert.equal(G.hesapKimligi({ cihaz: 'Is-CX', tur: 'codex' }), 'openai:codex', 'iki bilgisayardaki Codex aynı hesap');
+    assert.equal(G.hesapKimligi({ cihaz: 'Ev-GM', tur: 'gemini' }), 'google:gemini');
+    assert.equal(G.hesapKimligi({ cihaz: 'Ev-API', tur: 'api' }), null);
+    assert.equal(G.hesapKimligi({ cihaz: 'Ev-GA', tur: 'gemini-api' }), null);
+    assert.equal(G.hesapKimligi({ cihaz: 'Ev-OC', tur: 'opencode' }), null);
+  });
+});
+
+test('E1 baslatEki: kendi kipinde abonelik yuvası hesap ve sınır verir; API yuvası ve bizim kipi vermez', () => {
+  kipte('kendi', () => {
+    assert.deepEqual(G.baslatEki({ cihaz: 'Ev-CX', tur: 'codex' }, {}), { abonelik: 'openai:codex', sinir: 1 });
+    assert.deepEqual(G.baslatEki({ cihaz: 'Studyo' }, { abonelik_eszamanli: 2 }), { abonelik: 'anthropic:claude', sinir: 2 });
+    assert.deepEqual(G.baslatEki({ cihaz: 'Ev-CX', tur: 'codex' }, { abonelik_eszamanli: 9 }), { abonelik: 'openai:codex', sinir: 2 });
+    assert.equal(G.baslatEki({ cihaz: 'Ev-API', tur: 'api' }, {}), null);
+  });
+  kipte('bizim', () => {
+    assert.equal(G.baslatEki({ cihaz: 'Mac-CX', tur: 'codex' }, {}), null);
+    assert.equal(G.baslatEki({ cihaz: 'Mac' }, { abonelik_eszamanli: 2 }), null);
+  });
+});
+
+test('E1 hesapIsleri: sunucu sayımı bu yuva ve öteki yuvalar (başka bilgisayarlar) diye ayrılır', () => {
+  const ai = { 'openai:codex': { 'Ev-CX': 1, 'Is-CX': 2 }, 'anthropic:claude': { Studyo: 1 } };
+  assert.deepEqual(G.hesapIsleri(ai, 'openai:codex', 'Ev-CX'), { kendi: 1, diger: 2 });
+  assert.deepEqual(G.hesapIsleri(ai, 'openai:codex', 'Yeni-CX'), { kendi: 0, diger: 3 });
+  assert.deepEqual(G.hesapIsleri(ai, 'google:gemini', 'Ev-GM'), { kendi: 0, diger: 0 });
+  assert.deepEqual(G.hesapIsleri(undefined, 'openai:codex', 'Ev-CX'), { kendi: 0, diger: 0 }, 'eski sunucu / yerel tur');
+  assert.deepEqual(G.hesapIsleri(ai, null, 'Ev-API'), { kendi: 0, diger: 0 });
+});
+
+test('E1 kapı hesap başına: başka bilgisayarda aynı hesabın işi varsa ikinci iş bekler; sınır 2 ise geçer; API etkilenmez', () => {
+  const kok = geciciKok('kural-e-e1-hesap');
+  const olcumler = [{ hesap: CX, pencere: '5s', yuzde: 10, sifirlanma: SIMDI + SA }];
+  // Bu yuvada iş yok, öteki bilgisayarda aynı Codex hesabıyla 1 iş çalışıyor.
+  const e = G.kapi({ g: { id: 'a' }, isci: CX, calisan: 0, hesapCalisan: 1, olcumler, kok, simdi: SIMDI });
+  assert.ok(e && !e.ret && e.ms > 0);
+  assert.match(e.neden, /tüm bilgisayarlarda/);
+  assert.equal(G.kapi({ g: { id: 'a' }, isci: CX, ana: { abonelik_eszamanli: 2 }, calisan: 0, hesapCalisan: 1, olcumler, kok, simdi: SIMDI }), null);
+  assert.ok(G.kapi({ g: { id: 'b' }, isci: CX, ana: { abonelik_eszamanli: 2 }, calisan: 1, hesapCalisan: 1, olcumler, kok, simdi: SIMDI }));
+  assert.equal(G.kapi({ g: { id: 'c' }, isci: CX, calisan: 0, hesapCalisan: 0, olcumler, kok, simdi: SIMDI }), null);
+  // API işçisi (token başına ücretli) hesap sayımından etkilenmez.
+  assert.equal(G.kapi({ g: { id: 'd' }, isci: API, calisan: 3, hesapCalisan: 5, kok, simdi: SIMDI }), null);
+});

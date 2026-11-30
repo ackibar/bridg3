@@ -1194,14 +1194,23 @@ function yuvaCalisanSayisi(dizin) {
   return n;
 }
 // Kendi kipinde ajan turuna görev kapısı ve iş sayacı (yerel/kural-e.js); bizim kipinde boş (davranış aynı).
+// E1 hesap başına: durum (sunucu /durum yanıtı) abonelikIsleri taşır; aynı hesabın başka yuvalardaki (başka bilgisayarlar
+// dahil) işleri de sayılır. Bu yuvanın işi yerel sayımla sunucu sayımının büyüğüdür. Son söz sunucunundur: "basladi"
+// isteği hesabı ve sınırı taşır (baslatEki), hesap doluysa görev ertelenir (ajan.js gorevSor).
 function guvenliSecenek(dizin, ayar) {
   const G = require('./kural-e');
   if (!G.aktifMi()) return {};
   const isci = dagitici.isciAdi(ayar);
   const abonelik = G.yuvaAbonelikMi(ayar); // ana Claude yuvası da (adı sağlayıcıya eşlenmese de) abonelik CLI'ıdır
+  const hesap = G.hesapKimligi(ayar);
   return {
-    kapi: (g, bekleyen) => G.kapi({ g, isci, ayar, ana: ayarOku(dizinler[0]) || {}, calisan: yuvaCalisanSayisi(dizin) + (Number(bekleyen) || 0), abonelik }),
+    kapi: (g, bekleyen, durum) => {
+      const h = G.hesapIsleri(durum?.abonelikIsleri, hesap, ayar.cihaz);
+      return G.kapi({ g, isci, ayar, ana: ayarOku(dizinler[0]) || {}, calisan: Math.max(yuvaCalisanSayisi(dizin), h.kendi) + (Number(bekleyen) || 0),
+        hesapCalisan: h.diger, abonelik });
+    },
     basladi: g => G.basladi(isci, g, undefined, Date.now(), abonelik),
+    baslatEki: () => G.baslatEki(ayar, ayarOku(dizinler[0]) || {}),
   };
 }
 

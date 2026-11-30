@@ -5,7 +5,7 @@
 
 import { gunlukOzet } from './ozet.js';
 import { json, hata, yeniId, esitMi, cihazAdi, govdeOku, sha256, kaydet, kullaniciAl, sahipZorunlu, kisalt, GUVENLIK_BASLIKLARI, VARSAYILAN_KULLANICI } from './ortak.js';
-import { takiliEkle } from './takili.js';
+import { takiliEkle, GOREV_TAKILI_MS } from './takili.js';
 import { makineYonlendir } from './makine.js';
 import { telefonYonlendir } from './telefon.js';
 import { bildirimYaz, bildirimDurumGuncelle, bildirimMakine } from './bildirim.js';
@@ -58,10 +58,11 @@ async function durum(env, url) {
   if (!cihaz) return hata('cihaz adı geçersiz');
   const once = Number(url.searchParams.get('since')) || 0;
   const simdi = Date.now();
-  const [gorevler, dosyalar, ayarlar] = await env.DB.batch([
+  const [gorevler, dosyalar, ayarlar, abonelik] = await env.DB.batch([
     env.DB.prepare('SELECT * FROM gorevler WHERE guncel > ? ORDER BY guncel DESC LIMIT 200').bind(once),
     env.DB.prepare('SELECT * FROM dosyalar WHERE guncel > ? ORDER BY guncel DESC LIMIT 500').bind(once),
     env.DB.prepare("SELECT anahtar, deger FROM ayarlar WHERE anahtar IN ('otomatik', 'acil')"),
+    abonelikSorgusu(env, simdi),
   ]);
   const ayarMap = Object.fromEntries(ayarlar.results.map(r => [r.anahtar, r.deger]));
   // Hesap odaklı alanlar yalnız eklenir (eski istemci görmez): hesaplar (hesap başına tek kota), yuvalar
@@ -70,7 +71,23 @@ async function durum(env, url) {
   // En yeniler alınır, eskiden yeniye sıralanıp verilir.
   return json({ simdi, otomatik: ayarMap.otomatik !== '0', cihazlar: o.cihazlar, gorevler: gorevler.results.reverse().map(g => takiliEkle(nedenAc(g), simdi)), dosyalar: dosyalar.results.reverse(),
     ...hesapAlanlari(o), ...(o.klasorler ? { klasorler: o.klasorler } : {}),
+    abonelikIsleri: abonelikIsleri(abonelik.results),
   });
+}
+
+// Kural E1 (kendi kipi): abonelik hesabı başına, tüm bilgisayarlarda aynı anda çalışan iş. Görevi başlatan işçi hesabını
+// (abonelik: 'anthropic:claude', 'openai:codex', 'google:gemini') ve sınırı (1 ya da 2) "basladi" isteğinde verir; sunucu
+// hesabı görev satırına yazar. Sayıma yalnız nabzı süren işler girer: 15 dakikadır nabız göndermeyen (bilgisayarı kapanmış,
+// çevrimdışı ya da takılı) iş sayılmaz (takili.js GOREV_TAKILI_MS). API işçileri ve bizim kipi hesap vermez, sınır yoktur.
+const ABONELIK_KIMLIGI = /^[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,31}$/;
+const abonelikSorgusu = (env, simdi) => env.DB.prepare(
+  "SELECT abonelik, kime, COUNT(*) AS n FROM gorevler WHERE abonelik IS NOT NULL AND durum = 'basladi' AND guncel > ? GROUP BY abonelik, kime"
+).bind(simdi - GOREV_TAKILI_MS);
+// { hesap: { yuva: çalışan iş } }
+function abonelikIsleri(satirlar = []) {
+  const o = {};
+  for (const r of satirlar) (o[r.abonelik] ||= {})[r.kime] = r.n;
+  return o;
 }
 
 const GOREV_MODELLERI = ['opus', 'sonnet', 'haiku', 'fable'];
@@ -129,10 +146,20 @@ async function gorevGuncelle(env, id, govde) {
   const rapor = govde.rapor == null ? g.rapor : String(govde.rapor).slice(0, 50000);
   // 'basladi' yalnız bekleyen görevden alınır (masaüstü ile VS Code eklentisi aynı görevi iki kez başlatmasın); başlamış
   // görevde yalnız raporlu yeniden yazım (servisin yarıda kalan oturumu sürdürmesi) geçer.
+  // Kural E1 (kendi kipi): abonelik verilmişse aynı hesabın tüm bilgisayarlardaki çalışan işleri sınırı geçemez; denetim ve
+  // yazım tek UPDATE'tir (iki bilgisayar aynı anda başlatsa da biri kalır). Yarıda kalan görevin sürdürülmesi denetlenmez.
   if (yeni === 'basladi') {
-    const r = await env.DB.prepare("UPDATE gorevler SET durum = ?, rapor = ?, guncel = ? WHERE id = ? AND (durum = 'bekliyor' OR (durum = 'basladi' AND ? = 1))")
-      .bind(yeni, rapor, Date.now(), id, govde.rapor == null ? 0 : 1).run();
-    if (!r.meta?.changes) return hata('hata.gorev_baslamis', 409);
+    const abonelik = ABONELIK_KIMLIGI.test(String(govde.abonelik || '')) ? govde.abonelik : null;
+    const sinir = Math.floor(Number(govde.sinir)) >= 2 ? 2 : 1;
+    const simdi = Date.now();
+    const r = await env.DB.prepare(`UPDATE gorevler SET durum = ?, rapor = ?, guncel = ?, abonelik = COALESCE(?, abonelik) WHERE id = ? AND (
+        (durum = 'basladi' AND ? = 1)
+        OR (durum = 'bekliyor' AND (? IS NULL OR (SELECT COUNT(*) FROM gorevler g2 WHERE g2.abonelik = ? AND g2.durum = 'basladi' AND g2.id != ? AND g2.guncel > ?) < ?)))`)
+      .bind(yeni, rapor, simdi, abonelik, id, govde.rapor == null ? 0 : 1, abonelik, abonelik, id, simdi - GOREV_TAKILI_MS, sinir).run();
+    if (!r.meta?.changes) {
+      if (abonelik && (await gorevGetir(env, id))?.durum === 'bekliyor') return hata('hata.abonelik_dolu', 409, { n: sinir });
+      return hata('hata.gorev_baslamis', 409);
+    }
   } else {
     await env.DB.prepare('UPDATE gorevler SET durum = ?, rapor = ?, guncel = ? WHERE id = ?')
       .bind(yeni, rapor, Date.now(), id).run();

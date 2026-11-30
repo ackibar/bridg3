@@ -135,3 +135,80 @@ test('onay: Bridg3 / telefon Reddet derse görev reddedilir ve istek temizlenir'
   assert.equal(baslama, 0);
   assert.equal(gorevOnay.kaydiOku(onayDizini, '22'), null);
 });
+
+// --- Kural E1 hesap başına (kendi kipi): kapı sunucu durumunu görür; sunucu hesabı dolu derse görev ertelenir ---
+test('E1 hesap dolu: kapı /durum abonelikIsleri alır; "basladi" 409 abonelik_dolu ise oturum açılmaz, görev onaylı ertelenir', async () => {
+  const ev = path.join(__dirname, '..', '..', 'bridg3-tanitim', 'gelistirme', 'ev');
+  const dizin = path.join(fs.existsSync(ev) ? ev : path.join(__dirname, '.ev-deneme'), 'ajan-e1');
+  fs.rmSync(dizin, { recursive: true, force: true }); fs.mkdirSync(dizin, { recursive: true });
+  const gorev = { id: 'e1', kime: 'Ev-CX', durum: 'bekliyor', kimden: 'x', baslik: 'b', metin: 'm' };
+  const kayit = { dolu: true, otomatik: true, ekler: [], kapiDurum: [] };
+  const ajan = require.resolve('./ajan');
+  delete require.cache[ajan];
+  const eski = Module._load;
+  class SahteIstemci {
+    async durum() { return { simdi: Date.now(), dosyalar: [], gorevler: [gorev], abonelikIsleri: { 'openai:codex': { 'Is-CX': 1 } } }; }
+    async gorev() { return { ...gorev }; }
+    async otomatikMi() { return kayit.otomatik; }
+    async gorevGuncelle(id, durum, rapor, ek) {
+      kayit.ekler.push(ek);
+      if (durum === 'basladi' && kayit.dolu) throw Object.assign(new Error('409 abonelik dolu'), { durum: 409, kod: 'abonelik_dolu' });
+      gorev.durum = durum;
+    }
+  }
+  Module._load = function (istek, ebeveyn, isMain) {
+    if (istek === '../mcp/istemci') return { Istemci: SahteIstemci, gorevIstemi: () => 'istem' };
+    return eski.call(this, istek, ebeveyn, isMain);
+  };
+  let A;
+  try { A = require(ajan); } finally { Module._load = eski; }
+  const limit = require('./limit');
+  const ayar = { cihaz: 'Ev-CX', tur: 'codex' };
+  let baslama = 0;
+  const sec = { kapi: (g, bekleyen, r) => { kayit.kapiDurum.push(r?.abonelikIsleri); return null; }, baslatEki: () => ({ abonelik: 'openai:codex', sinir: 1 }) };
+
+  await A.tur(dizin, ayar, () => {}, () => { baslama++; }, null, sec);
+  await bekle(); await bekle();
+  assert.deepEqual(kayit.kapiDurum[0], { 'openai:codex': { 'Is-CX': 1 } }, 'kapı sunucu sayımını görür');
+  assert.deepEqual(kayit.ekler[0], { abonelik: 'openai:codex', sinir: 1 }, '"basladi" hesabı ve sınırı taşır');
+  assert.equal(baslama, 0, 'hesap doluyken oturum açılmaz');
+  assert.equal(gorev.durum, 'bekliyor');
+  assert.equal(limit.ertelenenler(dizin).e1?.onayli, true, 'onaylanmış görev ertelenir');
+
+  // Süre dolunca ve hesap boşalınca onay yeniden sorulmadan başlar.
+  kayit.dolu = false; kayit.otomatik = false;
+  limit.ertele(dizin, 'e1', Date.now() - 1, { ...limit.ertelenenler(dizin).e1 });
+  await A.tur(dizin, ayar, () => {}, () => { baslama++; }, null, sec);
+  await bekle(); await bekle();
+  assert.equal(baslama, 1);
+  assert.equal(gorev.durum, 'basladi');
+  assert.equal(limit.ertelenenler(dizin).e1, undefined);
+});
+
+test('E1: baslatEki verilmezse (bizim kipi, API yuvası) "basladi" isteği ek alan taşımaz', async () => {
+  const gorev = { id: 'b1', kime: 'cihaz', durum: 'bekliyor', kimden: 'x', baslik: 'b', metin: 'm' };
+  const argler = [];
+  const ajan = require.resolve('./ajan');
+  delete require.cache[ajan];
+  const eski = Module._load;
+  class SahteIstemci {
+    async durum() { return { simdi: Date.now(), dosyalar: [], gorevler: [gorev] }; }
+    async gorev() { return { ...gorev }; }
+    async otomatikMi() { return true; }
+    async gorevGuncelle(...a) { argler.push(a); gorev.durum = a[1]; }
+  }
+  Module._load = function (istek, ebeveyn, isMain) {
+    if (istek === '../mcp/istemci') return { Istemci: SahteIstemci, gorevIstemi: () => 'istem' };
+    return eski.call(this, istek, ebeveyn, isMain);
+  };
+  let A;
+  try { A = require(ajan); } finally { Module._load = eski; }
+  const ev = path.join(__dirname, '..', '..', 'bridg3-tanitim', 'gelistirme', 'ev');
+  const dizin = path.join(fs.existsSync(ev) ? ev : path.join(__dirname, '.ev-deneme'), 'ajan-e1-bizim');
+  fs.rmSync(dizin, { recursive: true, force: true }); fs.mkdirSync(dizin, { recursive: true });
+  await A.tur(dizin, { cihaz: 'cihaz', tur: 'codex' }, () => {}, () => {});
+  await bekle();
+  assert.equal(argler.length, 1);
+  assert.equal(argler[0][1], 'basladi');
+  assert.equal(argler[0][3], undefined);
+});

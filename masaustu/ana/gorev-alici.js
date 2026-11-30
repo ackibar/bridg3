@@ -26,6 +26,12 @@ const GERI_PAY_MS = 5000; // eklentideki gibi: since biraz geriden (saat farkı)
 const BILDIRILEN = 'bildirilen.json';
 const NEDEN_AZAMI = 2000;
 
+// Kural E1 (kendi kipi, yerel/kural-e.js baslatEki): sınır ana yuva ayarındadır (istemci.ayarOku() ana köprü dizini).
+function varsayilanAbonelikEki(ayar, istemci) {
+  const G = require(path.join(DEPO, 'yerel', 'kural-e.js'));
+  return G.baslatEki(ayar, (typeof istemci?.ayarOku === 'function' && istemci.ayarOku()) || {});
+}
+
 // Bu yuvaya gelmiş, onay bekleyen ve içeriği görünen görev.
 const gelenMi = (g, cihaz) => !!g && !!g.id && !!cihaz && g.kime === cihaz && g.durum === 'bekliyor' && !g.gizli;
 
@@ -82,9 +88,11 @@ class GorevAlici extends EventEmitter {
   // dizin: köprü dizini. istemci: mcp/istemci.js; ekip: mcp/ekip.js; Nabiz: GorevNabzi; isaret: mcp/masaustu-isaret.js.
   // sohbetAc(o) → { anahtar } (ana.js); sohbetBul(anahtar) → { o: Oturum, baslik } | undefined; varsayilan() → uygulama ayarı.
   // hesap: yerel hesap no (kartta gösterilir; sohbetAc o hesabın ortamıyla açar).
-  constructor({ dizin, istemci, ekip, Nabiz, isaret, sohbetAc, sohbetBul, varsayilan = () => ({}), kapali = false, hesap = 1, aralik = setInterval, aralikIptal = clearInterval, simdi = Date.now }) {
+  // abonelikEki(ayar) → { abonelik, sinir } | null: kural E1 (kendi kipi) "basladi" isteğine eklenir; sunucu aynı abonelik
+  // hesabının tüm bilgisayarlardaki çalışan işlerini sayar, doluysa görev bekliyor kalır (hata.abonelik_dolu).
+  constructor({ dizin, istemci, ekip, Nabiz, isaret, sohbetAc, sohbetBul, varsayilan = () => ({}), kapali = false, hesap = 1, aralik = setInterval, aralikIptal = clearInterval, simdi = Date.now, abonelikEki = varsayilanAbonelikEki }) {
     super();
-    Object.assign(this, { dizin, istemci, ekip, isaret, sohbetAc, sohbetBul, varsayilan, kapali, hesap, aralik, aralikIptal, simdi });
+    Object.assign(this, { dizin, istemci, ekip, isaret, sohbetAc, sohbetBul, varsayilan, kapali, hesap, aralik, aralikIptal, simdi, abonelikEki });
     this.nabiz = new Nabiz(() => this.ist());
     this.gorevler = new Map(); // id → sunucudaki kayıt (bekliyor/basladi)
     this.kararlar = new Map(); // id → 'karar' (veriliyor) | 'sor' | 'otomatik' | 'yok'
@@ -256,7 +264,9 @@ class GorevAlici extends EventEmitter {
       const ekler = await this.ekleriIndir(ist, g);
       const kutup = g.kutuphane ? await ist.kutuphaneMetinleri(g.kutuphane, g) : null;
       const istem = this.istemci.gorevIstemi(g, ekler, kutup);
-      await ist.gorevGuncelle(id, 'basladi');
+      let ek = null;
+      try { ek = this.abonelikEki?.(this.ayar(), this.istemci) || null; } catch {}
+      await (ek ? ist.gorevGuncelle(id, 'basladi', undefined, ek) : ist.gorevGuncelle(id, 'basladi'));
       this.gorevler.set(id, { ...g, durum: 'basladi' });
       this.kararlar.delete(id);
       const v = this.varsayilan() || {};

@@ -63,9 +63,9 @@ class Istemci {
     const y = await fetch(this.taban + yol, { method: yontem, headers: basliklar, body: veri });
     if (!y.ok) {
       const metin = await y.text();
-      let mesaj = metin;
-      try { mesaj = JSON.parse(metin).hata || metin; } catch {}
-      throw new Error(`${y.status} ${mesaj}`);
+      let mesaj = metin, kod;
+      try { const j = JSON.parse(metin); mesaj = j.hata || metin; kod = typeof j.kod === 'string' ? j.kod : undefined; } catch {}
+      throw Object.assign(new Error(`${y.status} ${mesaj}`), { durum: y.status, ...(kod ? { kod } : {}) });
     }
     return y;
   }
@@ -237,11 +237,13 @@ class Istemci {
     return Promise.resolve({ ok: true });
   }
 
-  gorevGuncelle(id, durum, rapor) {
+  // ek: "basladi" isteğine kural E1 alanları (kendi kipi, yerel/kural-e.js baslatEki: { abonelik, sinir }); Mac içi
+  // görevde (sunucuya gitmez) kullanılmaz, yerel sayım servis kapısındadır.
+  gorevGuncelle(id, durum, rapor, ek) {
     if (yerelGorev.yerelKimlik(id)) {
       try { const { kayit, degisti } = yerelGorev.guncelle(id, this.cihaz, durum, rapor); if (degisti) yerelAyna.yaz(this, kayit).catch(() => {}); return Promise.resolve({ ok: true }); } catch (e) { return Promise.reject(e); }
     }
-    return this.json('POST', `/gorev/${encodeURIComponent(id)}`, { cihaz: this.cihaz, durum, rapor });
+    return this.json('POST', `/gorev/${encodeURIComponent(id)}`, { ...(ek && typeof ek === 'object' ? ek : {}), cihaz: this.cihaz, durum, rapor });
   }
 
   // Görevi yürüten servisin nabzı: sunucu görevi takılı saymaz, ilerleme "basladi" iken raporda görünür.

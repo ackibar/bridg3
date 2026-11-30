@@ -12,7 +12,7 @@ const { GorevAlici, baslatmaKarari, bildirildiMi, gorevKlasoru, ekYollari, gelen
 const gecici = () => fs.mkdtempSync(path.join(os.tmpdir(), 'gorev-alici-'));
 
 // sunucu: { gorevler: { id: kayıt }, dosyalar: [] }; otomatik: imzalı sayılan görev kimlikleri.
-function kur({ gorevler = {}, dosyalar = [], ayar = {}, otomatik = [], rutinOto = false, hesap } = {}) {
+function kur({ gorevler = {}, dosyalar = [], ayar = {}, otomatik = [], rutinOto = false, hesap, abonelikEki, hesapDolu = () => false } = {}) {
   const dizin = gecici();
   fs.writeFileSync(path.join(dizin, 'ayar.json'), JSON.stringify({ sunucu: 'https://s', anahtar: 'k', cihaz: 'Mac', gelen: path.join(dizin, 'gelen'), ...ayar }));
   const kayit = { guncelle: [], nabiz: [], durum: 0, indir: [] };
@@ -20,7 +20,11 @@ function kur({ gorevler = {}, dosyalar = [], ayar = {}, otomatik = [], rutinOto 
     constructor(a) { this.ayar = a; this.cihaz = a.cihaz; }
     async durum() { kayit.durum++; return { simdi: 1000, gorevler: Object.values(gorevler).map(g => ({ ...g })), dosyalar, otomatik: true }; }
     async gorev(id) { if (!gorevler[id]) throw new Error('404 görev yok'); return { ...gorevler[id] }; }
-    async gorevGuncelle(id, durum, rapor) { kayit.guncelle.push([id, durum, rapor]); gorevler[id].durum = durum; return { ok: true }; }
+    async gorevGuncelle(id, durum, rapor, ek) {
+      kayit.guncelle.push(ek ? [id, durum, rapor, ek] : [id, durum, rapor]);
+      if (durum === 'basladi' && ek && hesapDolu()) throw Object.assign(new Error('409 abonelik dolu'), { durum: 409, kod: 'abonelik_dolu' });
+      gorevler[id].durum = durum; return { ok: true };
+    }
     async gorevNabiz(id, ilerleme, oturum) { kayit.nabiz.push([id, oturum]); }
     async otomatikMi() { if (rutinOto === 'hata') throw new Error('x'); return rutinOto; }
     async kutuphaneMetinleri() { return null; }
@@ -47,7 +51,7 @@ function kur({ gorevler = {}, dosyalar = [], ayar = {}, otomatik = [], rutinOto 
     return { anahtar };
   };
   const a = new GorevAlici({ dizin, istemci, ekip, Nabiz, isaret, sohbetAc, sohbetBul: k => sohbetler.get(k), varsayilan: () => ({ model: 'opus', efor: 'high', kip: 'auto', cwd: dizin }),
-    aralik: () => null, aralikIptal: () => {}, ...(hesap ? { hesap } : {}) });
+    aralik: () => null, aralikIptal: () => {}, ...(hesap ? { hesap } : {}), ...(abonelikEki ? { abonelikEki } : {}) });
   const olaylar = [];
   for (const tur of ['bildirim', 'liste', 'basladi', 'hata']) a.on(tur, v => olaylar.push([tur, v]));
   return { a, dizin, kayit, nabizlar, isaretler, sohbetler, acilan, olaylar, gorevler };
@@ -285,3 +289,23 @@ test('ipcBagla: hesap başına alıcı (kendi dizini, kapalı bayrağı, sohbetA
   assert.deepEqual(giden.at(-1)[1].map(k => k.hesap), [2, 1]);
 });
 
+
+test('kural E1 (kendi kipi): Başlat "basladi" isteğine abonelik hesabını ekler; hesap tüm bilgisayarlarda doluysa sohbet açılmaz, görev bekler', async () => {
+  let dolu = true;
+  const ek = { abonelik: 'anthropic:claude', sinir: 1 };
+  const { a, kayit, acilan, gorevler } = kur({ gorevler: { g1: gorev('g1') }, abonelikEki: () => ek, hesapDolu: () => dolu });
+  await assert.rejects(a.baslatGorev('g1'), /abonelik dolu/);
+  assert.deepEqual(kayit.guncelle, [['g1', 'basladi', undefined, ek]]);
+  assert.equal(acilan.length, 0, 'hesap doluyken sohbet açılmaz');
+  assert.equal(gorevler.g1.durum, 'bekliyor');
+  dolu = false;
+  const r = await a.baslatGorev('g1');
+  assert.ok(r?.anahtar);
+  assert.equal(gorevler.g1.durum, 'basladi');
+});
+
+test('kural E1: abonelikEki null (bizim kipi, API) ise "basladi" isteği eskisi gibi ek alansız', async () => {
+  const { a, kayit } = kur({ gorevler: { g1: gorev('g1') }, abonelikEki: () => null });
+  await a.baslatGorev('g1');
+  assert.deepEqual(kayit.guncelle[0], ['g1', 'basladi', undefined]);
+});

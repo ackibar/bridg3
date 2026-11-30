@@ -1,7 +1,11 @@
 'use strict';
 
 // Kendi kipi güvenlik kuralları (PLAN.md kural E). Bizim kipinde hiçbiri devreye girmez (aktifMi false).
-// E1: abonelikli CLI işçisi (claude, codex, gemini) aynı anda en çok 1 iş (ayar.abonelik_eszamanli ile en çok 2).
+// E1: abonelikli CLI işçisi (claude, codex, gemini) aynı anda en çok 1 iş (ayar.abonelik_eszamanli ile en çok 2). Sınır
+//     ABONELİK HESABI başınadır, tüm bilgisayarların toplamı: kendi kipinde şirket başına tek hesap olduğundan (kural D)
+//     hesap kimliği şirket + işçi türüdür (hesapKimligi: 'anthropic:claude', 'openai:codex', 'google:gemini'). Sunucu
+//     "basladi" isteğinde hesabı ve sınırı alır ve aynı hesabın tüm yuvalardaki çalışan işlerini sayar (sunucu/src/index.js
+//     gorevGuncelle, /durum abonelikIsleri); kapi() aynı sayımı önceden görüp görevi onay sormadan bekletir.
 // E2: kotası %80'i geçen abonelik işçisine yeni iş gitmez; kota bilinmiyorsa saatlik iş sınırı (ayar.saatlik_is_siniri, 20).
 // E3: dağıtım sıfırlanmaya kalan süreye göre en boş kotalı uygun işçiye (puan); rutin abonelik işçisinde en sık 30 dk'da bir.
 // E4: hız sınırı / 429 / "usage limit" gelen işçi sıfırlanma saatine (bilinmiyorsa 1 saat) kadar iş almaz.
@@ -12,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const KIMLIK = require('../ortak/kimlik.cjs');
 const ROLLER = require('../ortak/roller.cjs');
+const SIRKET = require('../ortak/sirket.cjs');
 
 const ABONELIK = Object.freeze(['claude', 'codex', 'gemini']);
 const KOTA_ESIGI = 80;
@@ -26,6 +31,28 @@ const aktifMi = () => KIMLIK.kendiPaketi();
 const kokAl = kok => kok || KIMLIK.veriKoku();
 const abonelikMi = isci => ABONELIK.includes(ROLLER.saglayicisi(isci));
 const yuvaAbonelikMi = yuvaAyar => ABONELIK.includes(ROLLER.yuvaSaglayicisi(yuvaAyar));
+
+// E1 hesap kimliği (yuva ayarından): abonelikli CLI yuvası için 'şirket:işçi türü', değilse (API, OpenCode …) null.
+function hesapKimligi(yuvaAyar) {
+  const s = ROLLER.yuvaSaglayicisi(yuvaAyar);
+  return ABONELIK.includes(s) ? `${SIRKET.sirketSaglayici(s)}:${s}` : null;
+}
+// "basladi" isteğine eklenen alanlar (mcp/istemci.js gorevGuncelle ek): yalnız kendi kipinde ve abonelik yuvasında.
+// ana: ana yuva ayarı (abonelik_eszamanli orada durur). Döner: { abonelik, sinir } ya da null.
+function baslatEki(yuvaAyar, ana = {}) {
+  if (!aktifMi()) return null;
+  const abonelik = hesapKimligi(yuvaAyar);
+  return abonelik ? { abonelik, sinir: eszamanliSiniri({ ...(ana || {}), ...(yuvaAyar || {}) }) } : null;
+}
+// /durum abonelikIsleri ({ hesap: { yuva: n } }) içinden hesabın işleri: kendi (bu yuvada) ve diger (başka yuvalarda,
+// başka bilgisayarlar dahil). Alan yoksa (eski sunucu, sunucuya gidilmeyen yerel tur) ikisi de 0.
+function hesapIsleri(abonelikIsleri, hesap, cihaz) {
+  const o = { kendi: 0, diger: 0 };
+  const h = hesap && abonelikIsleri && typeof abonelikIsleri === 'object' ? abonelikIsleri[hesap] : null;
+  if (!h || typeof h !== 'object') return o;
+  for (const [yuva, n] of Object.entries(h)) { const k = Math.max(0, Number(n) || 0); if (yuva === cihaz) o.kendi += k; else o.diger += k; }
+  return o;
+}
 
 // E1: 1 ya da 2; başka değer 1'e (2'den büyük 2'ye) iner.
 function eszamanliSiniri(ayar = {}) {
@@ -154,13 +181,15 @@ const sonOlcumler = (simdi = Date.now()) => (simdi - olcumOnbellek.zaman < OLCUM
 // Yuvanın görev başlatma kapısı (yerel/ajan.js). Döner: null (başlasın) ya da { neden, ms, ret? }.
 // ms: görevin ertelenip yeniden bakılacağı süre; ret: görev reddedilir (kapalı rutin).
 // calisan: yuvada çalışan görev sayısı (onay/başlatma sırasındakiler dahil).
+// hesapCalisan: aynı abonelik hesabının BAŞKA yuvalarda (başka bilgisayarlar dahil) çalışan işleri (sunucu sayımı, hesapIsleri.diger).
 // abonelik: yuva türünden bilinen (yuvaAbonelikMi) değer; verilmezse addan (abonelikMi).
-function kapi({ g, isci, ayar = {}, ana = {}, calisan = 0, olcumler, kok, simdi = Date.now(), abonelik }) {
+function kapi({ g, isci, ayar = {}, ana = {}, calisan = 0, hesapCalisan = 0, olcumler, kok, simdi = Date.now(), abonelik }) {
   if (g?.rutin && ana?.rutinler_acik !== true) return { neden: 'Rutinler bu kipte kapalı (Ayarlar).', ret: true };
   const abone = typeof abonelik === 'boolean' ? abonelik : abonelikMi(isci);
   if (!isci || !abone) return null;
   const birlesik = { ...ana, ...ayar };
-  if (calisan >= eszamanliSiniri(birlesik)) return { neden: `Aynı anda en çok ${eszamanliSiniri(birlesik)} iş`, ms: 60000 };
+  const e1 = eszamanliSiniri(birlesik), diger = Math.max(0, Number(hesapCalisan) || 0);
+  if (calisan + diger >= e1) return { neden: diger ? `Bu abonelik hesabında tüm bilgisayarlarda aynı anda en çok ${e1} iş` : `Aynı anda en çok ${e1} iş`, ms: 60000 };
   const sayac = sayacOku(kok);
   if (g?.rutin) {
     const son = Math.max(0, ...((sayac.rutin && sayac.rutin[isci]) || []));
@@ -197,7 +226,7 @@ function basladi(isci, g, kok, simdi = Date.now(), abonelik) {
 
 module.exports = {
   ABONELIK, KOTA_ESIGI, SAATLIK_VARSAYILAN, BEKLEME_VARSAYILAN_MS, RUTIN_ENKISA_MS,
-  aktifMi, abonelikMi, yuvaAbonelikMi, eszamanliSiniri, saatlikSinir, elleSinir,
+  aktifMi, abonelikMi, yuvaAbonelikMi, hesapKimligi, baslatEki, hesapIsleri, eszamanliSiniri, saatlikSinir, elleSinir,
   sayacOku, sayacArtir, sayi, beklemeKaydet, beklemeOku, sinirHatasiMi, elleOlcumler, kararlar, puan,
   olcumSakla, sonOlcumler, vitesKararlari, kapi, basladi,
 };

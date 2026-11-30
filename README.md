@@ -22,7 +22,7 @@ Each item says whether it is on in a fresh install. Settings names are given as 
   - Automatic dispatch: **off**. When on, waiting jobs go to free workers every ten minutes.
   - Speed mode (automatic, calm, full throttle): **automatic**. It sets how hard workers are used based on the quota left.
   - Routines: **off**. When on, a routine on a subscription worker runs at most every 30 minutes.
-  - Jobs at once: **1** per subscription CLI worker, can be raised to 2. API workers have no limit.
+  - Jobs at once: **1** per subscription account across all computers, can be raised to 2. API workers have no limit.
   - Hourly job limit: **20**, for a subscription worker whose quota can't be read.
   - Terminal from phone: **off**.
 - **Built-in terminal.** The desktop app has a terminal for "This machine". Add an SSH target under Settings > Terminal targets to open a shell on another computer (the target must accept key login without a password). This is only a terminal; two Bridg3 computers talk to each other through the pairing above, not SSH. Each command from the phone is signed by a trusted phone and logged to `terminal.log`.
@@ -38,8 +38,9 @@ Bridg3 is built to stay inside the providers' terms:
 
 - **Official CLIs only.** Subscription workers run the provider's own program (`claude -p`, `codex exec`, `gemini -p`). Bridg3 never reads, copies or passes on a sign-in token, and it removes token variables such as `CLAUDE_CODE_OAUTH_TOKEN` from the programs it starts.
 - **One connection per company.** Anthropic: Claude Code or Claude API. OpenAI: Codex or an OpenAI API address. Google: Gemini CLI or Gemini API. While one is connected, the other option for the same company is greyed out, and there is no option for a second account. Choosing a model inside a connection (for example Opus or Sonnet) is up to you.
+- **Your own account on each computer.** On a second computer, sign in to each CLI with the same account you use on the first one. Don't share an account with other people. Jobs at once are counted per account across all computers, so two computers don't double the load on one subscription.
 - **No subscription logins inside OpenCode.** If OpenCode has a Claude or ChatGPT subscription login plugin, the OpenCode worker can't be added, and `anthropic/*` and `openai/*` models are never given to it.
-- **Gentle by default.** One job at a time per subscription worker, no new jobs past 80% of quota, a pause until the quota resets (or one hour) after a rate limit error, no automatic retries, and automatic dispatch and routines start off.
+- **Gentle by default.** One job at a time per subscription account across all computers, no new jobs past 80% of quota, a pause until the quota resets (or one hour) after a rate limit error, no automatic retries, and automatic dispatch and routines start off.
 - **No Antigravity.** Bridg3 does not drive Google Antigravity or use its quota. For Gemini, use the Gemini CLI or the Gemini API.
 
 Providers can change their terms; check them for your own plan.
