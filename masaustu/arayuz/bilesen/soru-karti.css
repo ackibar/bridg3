@@ -1,0 +1,24 @@
+/* Claude'un seçenekli sorusu (soru-karti.js): izin kartının çerçevesinde, seçenekler numaralı düğmeler. */
+.soru-k .soru-bloklar { display: flex; flex-direction: column; gap: 14px; }
+.soru-blok { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.soru-blok legend { padding: 0; margin-bottom: 4px; font-size: 14px; color: var(--metin); line-height: 1.45; }
+.soru-bas { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 5px; background: var(--cizgi2); color: var(--soluk); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
+.soru-ipucu { font-size: 12px; color: var(--soluk2); margin-top: -4px; }
+.soru-secenekler { display: flex; flex-direction: column; gap: 4px; }
+.soru-secenek { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--cizgi3); border-radius: 10px; background: var(--yuzey); color: var(--metin2); text-align: left; cursor: pointer; font: inherit; }
+.soru-secenek:hover:not(:disabled) { border-color: #4A4A52; color: var(--metin); }
+.soru-secenek[aria-checked="true"] { border-color: var(--turuncu); background: #1E1512; color: var(--metin); }
+.soru-no { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; background: var(--cizgi2); color: var(--soluk); margin-top: 1px; }
+.soru-blok[data-coklu] .soru-no { border-radius: 5px; }
+.soru-secenek[aria-checked="true"] .soru-no { background: var(--turuncu); color: var(--turuncu-metin); }
+.soru-yazi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.soru-yazi b { font-weight: 500; font-size: 13.5px; }
+.soru-yazi small { font-size: 12px; color: var(--soluk2); }
+.soru-diger { height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--cizgi3); background: var(--yuzey); color: var(--metin); font: inherit; font-size: 13px; outline: 0; }
+.soru-diger:focus { border-color: var(--turuncu); }
+.soru-k.karar .soru-secenek, .soru-k.karar .soru-diger { cursor: default; }
+.soru-k [data-soru-gonder].hazir-degil { opacity: .45; }
+.soru-diger.dolu { border-color: var(--turuncu); background: #1E1512; }
+.soru-k.karar { opacity: .8; }
+.soru-k.karar .satir:last-child .ipucu { color: var(--metin2); }
+.akis-ic > .soru-k:first-child { margin-top: 6px; }

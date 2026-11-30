@@ -1,0 +1,43 @@
+/* Sohbet listesindeki katlanır "Görevler" grubu (bilesen/gorev-grubu.js). */
+.gorev-grubu { flex: none; padding: 0 12px 6px; display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid var(--cizgi); }
+.gg-bas { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--metin2); font: inherit; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.gg-bas:hover, .gg-bas:focus-visible { background: var(--yuzey2); color: var(--metin2); }
+.gg-ok { font-size: 13px; }
+.gg-ok::before { content: '▸'; display: inline-block; width: 12px; }
+.gorev-grubu.acik .gg-ok::before { content: '▾'; }
+.gg-ad { flex: 1; }
+.gg-sayi { min-width: 18px; padding: 2px 6px; border-radius: 9px; background: var(--mavi-zemin); color: var(--mavi); font-size: 11px; font-weight: 600; line-height: 14px; text-align: center; letter-spacing: 0; }
+.gg-sayi.bos { background: var(--yuzey2); color: var(--soluk); }
+.gg-sayi.kirmizi { background: rgba(194, 53, 59, .18); color: var(--kirmizi-acik); }
+.gg-liste { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow: auto; }
+.gg-sat { display: flex; flex-direction: column; gap: 2px; padding: 7px 8px; border-radius: 10px; min-width: 0; }
+.gg-sat:hover { background: var(--yuzey2); }
+.gg-ust { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; }
+.gg-hesap { flex: none; white-space: nowrap; }
+.gg-ust .makine-rozet { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gg-sag { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.gg-sag .durum-hap { font-size: 11px; padding: 3px 7px; }
+.gg-alt-satir { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.gg-zaman { flex: none; margin-left: auto; font-size: 11px; color: var(--soluk); }
+.gg-baslik { flex: 1; min-width: 0; font-size: 13px; color: var(--metin2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gg-sat.biten .gg-baslik { color: var(--soluk); }
+.gg-alt { font-size: 11.5px; color: var(--soluk2); overflow-wrap: anywhere; }
+.gg-bos { margin: 4px 8px 6px; font-size: 12.5px; color: var(--soluk2); }
+
+/* Sol paneldeki sade "İşçiler" satırları (bilesen/isci-grubu.js). */
+.ig-liste { gap: 1px; }
+.ig-sat { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: var(--metin); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; min-width: 0; }
+.ig-sat:hover, .ig-sat:focus-visible { background: var(--yuzey2); }
+.ig-sat.d-cevrimdisi { opacity: .6; }
+.ig-sat .nokta.gri { background: var(--soluk); }
+.ig-sat .nokta.soluk { background: var(--soluk2); opacity: .45; }
+.ig-ad { flex: none; white-space: nowrap; }
+.ig-baslik { flex: 1; min-width: 0; color: var(--metin2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ig-makine { flex: none; padding: 1px 5px; border-radius: 6px; background: var(--secili); border: 1px solid var(--cizgi2); color: var(--soluk); font-size: 10.5px; font-weight: 600; line-height: 14px; white-space: nowrap; }
+.ig-ek { flex: none; padding: 1px 5px; border-radius: 6px; background: var(--yuzey2); border: 1px solid var(--cizgi3); color: var(--metin2); font-size: 10.5px; font-weight: 600; line-height: 14px; }
+.ig-model { flex: none; padding: 1px 6px; border-radius: 6px; background: var(--yuzey); border: 1px solid var(--cizgi2); color: var(--soluk); font-size: 11px; line-height: 14px; white-space: nowrap; }
+.ig-durum { margin-left: auto; flex: none; font-size: 11.5px; color: var(--soluk2); white-space: nowrap; }
+.ig-sat.d-dolu .ig-durum { color: var(--kirmizi-acik); }
+
+.gg-onay { min-width: 18px; padding: 2px 6px; border-radius: 9px; background: rgba(224, 89, 47, .18); color: var(--turuncu-acik); font-size: 11px; font-weight: 600; line-height: 14px; text-align: center; letter-spacing: 0; cursor: pointer; } /* İşçiler: bekleyen görev onayı sayısı */
+.gg-onay[hidden] { display: none; }

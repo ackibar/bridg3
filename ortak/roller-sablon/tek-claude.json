@@ -1,0 +1,169 @@
+{
+  "surum": 1,
+  "sablon": "tek-claude",
+  "_aciklama": "Tek Claude hesabı: Yönetici Opus, Genel işçi Sonnet, Kolay işler Haiku; hepsi aynı hesap. Havuz bölümü yok: iş yöneticide kalır (dağıtım katmanı bağlanınca dolduranlara gider).",
+  "roller": [
+    {
+      "id": "yonetici",
+      "ad": "Yönetici",
+      "aciklama": "İşi böler, işçilere dağıtır, sonucu denetler",
+      "tur": "yonetici",
+      "kademe": {
+        "varsayilan": "guclu",
+        "izinli": [
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3",
+          "$BELGELER"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "genel",
+      "ad": "Genel işçi",
+      "aciklama": "Kod, düzenleme, uzun işler",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "normal",
+        "izinli": [
+          "ucuz",
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "kolay",
+      "ad": "Kolay işler",
+      "aciklama": "Özet, çeviri, dosya toplama",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "ucuz",
+        "izinli": [
+          "ucuz"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    }
+  ],
+  "baglantilar": [
+    {
+      "id": "d1",
+      "rol": "yonetici",
+      "saglayici": "claude",
+      "cli_yolu": null,
+      "veri_dizini": null,
+      "hesap_etiketi": "Claude hesabı 1",
+      "model": "opus",
+      "efor": null,
+      "cihaz": "bu",
+      "sira": 1,
+      "yedek_sira": [],
+      "aktif": true
+    },
+    {
+      "id": "d2",
+      "rol": "genel",
+      "saglayici": "claude",
+      "cli_yolu": null,
+      "veri_dizini": null,
+      "hesap_etiketi": "Claude hesabı 1",
+      "model": "sonnet",
+      "efor": null,
+      "cihaz": "bu",
+      "sira": 1,
+      "yedek_sira": [],
+      "aktif": true
+    },
+    {
+      "id": "d3",
+      "rol": "kolay",
+      "saglayici": "claude",
+      "cli_yolu": null,
+      "veri_dizini": null,
+      "hesap_etiketi": "Claude hesabı 1",
+      "model": "haiku",
+      "efor": null,
+      "cihaz": "bu",
+      "sira": 1,
+      "yedek_sira": [],
+      "aktif": true
+    }
+  ]
+}

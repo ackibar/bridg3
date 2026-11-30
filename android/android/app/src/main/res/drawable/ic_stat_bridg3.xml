@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim çubuğu simgesi: Bridg3 logosunun (iç içe iki halka) tek renk beyaz hali. simge/simge-uret.sh üretir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="660" android:viewportHeight="660">
+  <group android:translateX="-182" android:translateY="-182">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="46" android:fillColor="#00000000"
+        android:pathData="M567,489 V510 A62,62 0 0 1 505,572 H319 A62,62 0 0 1 257,510 V414 A62,62 0 0 1 319,352 H505 A62,62 0 0 1 567,414 V415"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="46" android:fillColor="#00000000"
+        android:pathData="M457,535 V514 A62,62 0 0 1 519,452 H705 A62,62 0 0 1 767,514 V610 A62,62 0 0 1 705,672 H519 A62,62 0 0 1 457,610 V609"/>
+  </group>
+</vector>

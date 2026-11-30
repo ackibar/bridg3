@@ -1,0 +1,55 @@
+{
+  "agent": {
+    "title": {
+      "disable": true
+    },
+    "summary": {
+      "disable": true
+    },
+    "yerel": {
+      "mode": "primary",
+      "description": "Hafif yerel işçi",
+      "prompt": "You are a coding agent working alone in a git repository. Nobody is watching; finish the task yourself.\nWork loop: read the relevant files, reproduce the problem with a test, fix the code, run the tests, repeat until they pass, then git add and git commit.\nUse the read/edit/write tools for files, grep/glob to search, bash only for the allowed simple commands (one command per call, no && or |).\nKeep answers short. Do not ask questions; decide and act. When all tests pass and the commit is done, reply with a 3-line report.",
+      "tools": {
+        "bash": true,
+        "read": true,
+        "glob": true,
+        "grep": true,
+        "edit": true,
+        "write": true,
+        "task": false,
+        "todowrite": false,
+        "skill": false,
+        "question": false,
+        "webfetch": false
+      }
+    }
+  },
+  "agents": {
+    "title": {
+      "disable": true
+    },
+    "summary": {
+      "disable": true
+    },
+    "yerel": {
+      "mode": "primary",
+      "description": "Hafif yerel işçi",
+      "prompt": "You are a coding agent working alone in a git repository. Nobody is watching; finish the task yourself.\nWork loop: read the relevant files, reproduce the problem with a test, fix the code, run the tests, repeat until they pass, then git add and git commit.\nUse the read/edit/write tools for files, grep/glob to search, bash only for the allowed simple commands (one command per call, no && or |).\nKeep answers short. Do not ask questions; decide and act. When all tests pass and the commit is done, reply with a 3-line report.",
+      "tools": {
+        "bash": true,
+        "read": true,
+        "glob": true,
+        "grep": true,
+        "edit": true,
+        "write": true,
+        "task": false,
+        "todowrite": false,
+        "skill": false,
+        "question": false,
+        "webfetch": false
+      }
+    }
+  },
+  "default_agent": "yerel"
+}

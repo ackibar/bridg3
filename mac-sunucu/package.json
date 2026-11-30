@@ -1,0 +1,8 @@
+{
+  "name": "cihaz-koprusu-mac-sunucu",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}

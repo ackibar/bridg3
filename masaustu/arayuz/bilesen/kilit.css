@@ -1,0 +1,13 @@
+/* Kilit ekranı (bilesen/kilit.js), Ayarlar'daki PIN formu. */
+.kilit-kok { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--zemin); }
+.kilit-ic { width: min(440px, calc(100vw - 48px)); display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; -webkit-app-region: no-drag; }
+.kilit-logo svg { width: 44px; height: 44px; }
+.kilit-ic h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.kilit-dogrula { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: 10px; }
+.kilit-dogrula .ipucu { margin: 0; }
+.dugme.genis { width: 100%; }
+.girdi.pin { width: 100%; text-align: center; letter-spacing: .3em; font-family: var(--mono); }
+.dugme-metin { border: 0; background: none; color: var(--soluk); cursor: pointer; font-size: 13px; padding: 4px; }
+.dugme-metin:hover { color: var(--metin); }
+.kilit-hata { margin: 0; color: var(--kirmizi-acik); font-size: 13px; }
+.pin-form .girdi.pin { flex: 1; letter-spacing: .2em; }

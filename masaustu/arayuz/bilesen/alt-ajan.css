@@ -1,0 +1,26 @@
+/* Alt ajan kartı (bilesen/alt-ajan-karti.js): Agent / Task aracı, katlanabilir. */
+.alt-kart { border: 1px solid var(--cizgi2); border-radius: 10px; background: var(--yuzey); min-width: 0; overflow: hidden; }
+.alt-bas { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; background: none; border: 0; color: var(--metin2); cursor: pointer; text-align: left; font-size: 13px; min-width: 0; }
+.alt-bas:hover { background: var(--yuzey2); }
+.alt-bas .ok::before { content: '▸'; display: inline-block; width: 10px; color: var(--soluk); }
+.alt-kart.acik .alt-bas .ok::before { content: '▾'; }
+.alt-tip { font-family: var(--mono); font-size: 12px; font-weight: 600; flex: none; }
+.alt-acik { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soluk); }
+.alt-bilgi { margin-left: auto; flex: none; color: var(--soluk2); font-size: 12px; white-space: nowrap; }
+.alt-rozet { flex: none; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--cizgi3); font-size: 11px; color: var(--soluk); white-space: nowrap; }
+.alt-rozet.durum.calisiyor, .alt-rozet.durum.arka { color: var(--mavi); border-color: var(--mavi); }
+.alt-rozet.durum.bitti { color: var(--yesil-acik); border-color: var(--yesil); }
+.alt-rozet.durum.hata { color: var(--kirmizi-acik); border-color: var(--kirmizi); }
+.alt-rozet.durum.durdu { color: var(--soluk); }
+.alt-govde { display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 12px; border-top: 1px solid var(--cizgi2); }
+.alt-bolum { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.alt-etiket { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--soluk2); }
+.alt-metin { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; color: var(--metin2); max-height: 320px; overflow: auto; }
+.alt-link { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--mavi); cursor: pointer; font-size: 12px; }
+.alt-adim { display: flex; align-items: baseline; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--soluk2); min-width: 0; }
+.alt-adim i { width: 6px; height: 6px; border-radius: 50%; background: var(--soluk2); flex: none; align-self: center; }
+.alt-adim.bitti i { background: var(--yesil); } .alt-adim.hata i { background: var(--kirmizi); } .alt-adim.bekliyor i { background: var(--mavi); animation: nabiz 1.2s infinite; }
+.alt-adim .ad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; max-width: 70%; }
+.alt-cikti { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soluk); min-width: 0; }
+.alt-ara { font-size: 13px; color: var(--metin2); white-space: pre-wrap; overflow-wrap: anywhere; padding: 2px 0; }
+.alt-bos { font-size: 12px; color: var(--soluk); }

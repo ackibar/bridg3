@@ -1,0 +1,31 @@
+{
+  "name": "bridg3-masaustu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bridg3 masaüstü uygulaması (Windows ve Mac)",
+  "main": "ana/ana.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "BRIDG3_KIP=bizim BRIDG3_KIMLIK_BIZIM=ortak/kimlik-bizim.example.json node --test \"test/*.test.js\"",
+    "rebuild": "electron-rebuild -f -w node-pty",
+    "duman": "node duman/calistir.js",
+    "paket-mac": "zsh paket/paket-mac.sh",
+    "paket:kendi": "BRIDG3_PAKET_TUR=kendi zsh paket/paket-mac.sh",
+    "paket:kendi:x64": "BRIDG3_PAKET_TUR=kendi BRIDG3_MIMARI=x64 zsh paket/paket-mac.sh",
+    "paket:kendi:win": "zsh paket/paket-win.sh"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^44.9.0",
+    "node-pty": "^1.1.0"
+  },
+  "allowScripts": {
+    "node-pty@1.1.0": true,
+    "electron@44.9.0": true
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.1"
+  }
+}

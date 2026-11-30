@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS makine_davetleri (ozet TEXT PRIMARY KEY, cihazlar TEXT NOT NULL, olusturan TEXT NOT NULL, bitis INTEGER NOT NULL);

@@ -1,0 +1,71 @@
+/* Dosyalar (dosyalar.js): makine seçimi, kök ve klasör listesi, arama, önizleme, gönderme.
+   Kütüphane ekranının dili; renkler stil.css paletinden, dosya yolları JetBrains Mono, dokunma alanı ≥44 px. */
+
+.dosya-makineler { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px 2px; scrollbar-width: none; }
+.dosya-makineler::-webkit-scrollbar { display: none; }
+.dosya-makineler .cip:disabled { opacity: .45; cursor: default; }
+
+.dosya-yol { margin-top: 2px; color: var(--soluk); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; unicode-bidi: plaintext; }
+
+.dosya-liste { margin: 0 -6px; }
+.dosya-satir { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--metin); text-align: left; cursor: pointer; }
+.dosya-satir:active { background: var(--yuzey); }
+.dosya-satir > svg { flex: none; color: var(--soluk2); }
+.dosya-satir em { flex: none; font-style: normal; font-size: 12px; padding: 3px 8px; border-radius: 10px; background: #1F1F23; color: var(--soluk); }
+.dosya-satir.gizli { opacity: .6; }
+.dosya-satir.gizli.kilitli { opacity: 1; } /* kilitli zaten soluk: iki kez soluklaşmasın */
+.dosya-satir.gizli .dosya-ad b { font-weight: 400; }
+.dosya-satir.kilitli { cursor: default; }
+.dosya-satir.kilitli .dosya-ad b { color: var(--soluk2); font-weight: 400; }
+.dosya-satir.kilitli .dosya-simge { color: var(--soluk2); background: none; border: 1px dashed var(--cizgi3); }
+
+.dosya-simge { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--yuzey2); color: var(--metin2); }
+.dosya-simge.klasor { color: var(--mavi); }
+
+.dosya-ad { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dosya-ad b { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dosya-ad small { color: var(--soluk2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dosya-ad small.mono, .dosya-ad small .mono { font-size: 12px; }
+
+.dosya-daha { margin: 6px 0 4px; }
+.hata-metni { color: var(--kirmizi-acik); }
+
+.kart.dosya-kilit { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 36px 20px; margin-top: 8px; color: var(--soluk); font-size: 14px; }
+.kart.dosya-kilit > svg { color: var(--soluk2); }
+.kart.dosya-kilit b { color: var(--metin); font-size: 17px; }
+.kart.dosya-kilit .dugme { margin-top: 6px; }
+
+/* Önizleme */
+.dosya-onizleme { margin-top: 4px; border-radius: 14px; background: var(--yuzey); border: 1px solid var(--cizgi2); overflow: hidden; }
+.dosya-onizleme.bekliyor { padding: 40px 16px; text-align: center; }
+.dosya-onizleme img, .dosya-onizleme video { display: block; width: 100%; max-height: 62vh; object-fit: contain; background: var(--zemin); }
+.dosya-onizleme audio { display: block; width: 100%; padding: 16px; }
+.dosya-onizleme iframe { display: block; width: 100%; height: 62vh; border: 0; background: #fff; }
+.dosya-onizleme pre { margin: 0; padding: 14px 16px; max-height: 62vh; overflow: auto; font-size: 12.5px; line-height: 1.55; color: var(--metin2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dosya-onizleme + .ipucu { margin: 6px 2px 0; }
+.dosya-bos { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 20px; text-align: center; color: var(--soluk); font-size: 14px; }
+.dosya-bos svg { color: var(--soluk2); }
+.dosya-bilgi { margin-top: 14px; }
+.dosya-eylem { margin-top: 14px; flex-wrap: nowrap; }
+.dosya-eylem .dugme { flex: 1; min-height: 50px; }
+
+.kart.dosya-buyuk { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; margin-top: 4px; }
+.kart.dosya-buyuk b { font-size: 16px; }
+.kart.dosya-buyuk span:not(.yakinda) { color: var(--soluk); font-size: 14px; line-height: 1.5; }
+.kart.dosya-buyuk .dugme { width: 100%; margin-top: 6px; }
+
+/* Gönderme */
+.kart.dosya-gonderilen { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.kart.dosya-gonderilen > svg { flex: none; color: var(--soluk); }
+.dosya-hedefler { display: flex; flex-direction: column; gap: 8px; }
+.dosya-hedef { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border: 1px solid var(--cizgi3); border-radius: 14px; background: var(--yuzey2); color: var(--metin); text-align: left; cursor: pointer; }
+.dosya-hedef.secili { border-color: var(--mavi); }
+.dosya-radyo { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--soluk2); }
+.dosya-hedef.secili .dosya-radyo { border-color: var(--mavi); box-shadow: inset 0 0 0 4px var(--yuzey2), inset 0 0 0 10px var(--mavi); }
+.bilgi-tablo code.mono { color: var(--metin); font-size: 12.5px; text-align: right; overflow-wrap: anywhere; }
+/* Paylaş sayfası (paylas.js) ve ana ekrandaki kamera şeridi */
+.paylas-kamera { display: flex; flex-direction: column; gap: 10px; }
+.paylas-kamera .satir { gap: 10px; }
+.paylas-kamera .satir .dugme { flex: 1; }
+.paylas-oge { margin-top: 8px; }
+.paylas-oge .dugme.simge { flex: none; }

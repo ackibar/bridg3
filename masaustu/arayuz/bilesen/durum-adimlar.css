@@ -1,0 +1,50 @@
+/* Sohbet durum göstergesi: adım çizgisi (bilesen/durum-adimlar.js). Renkler uygulamanın değişkenleri. */
+.durum-adimlar{padding:6px 2px;margin:4px 0}
+.durum-adimlar .adimlar{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.durum-adimlar .adim{display:flex;align-items:center;gap:9px;color:var(--soluk);white-space:nowrap}
+.durum-adimlar .adim i{width:16px;height:16px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:10px;position:relative}
+.durum-adimlar .adim.bitti i{background:rgba(63,185,122,.16);color:var(--yesil)}
+.durum-adimlar .adim.hata i{background:rgba(255,122,89,.16);color:var(--turuncu)}
+.durum-adimlar .adim.simdi{color:var(--metin)}
+.durum-adimlar .adim.simdi i{border:2px solid var(--mavi)}
+.durum-adimlar .adim.simdi i::after,.durum-adimlar .adim.onay i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--mavi);opacity:0;animation:adim-halka 1.4s ease-out infinite}
+.durum-adimlar .adim.onay{color:var(--metin)}
+.durum-adimlar .adim.onay i{border:2px solid var(--turuncu)}
+.durum-adimlar .adim.onay i::after{border-color:var(--turuncu)}
+@keyframes adim-halka{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.3);opacity:0}}
+.durum-adimlar .ne{overflow:hidden;text-overflow:ellipsis;max-width:330px;display:inline-block;vertical-align:bottom}
+.durum-adimlar .adim.bitti .ne{color:var(--soluk)}
+.durum-adimlar .kim{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.durum-adimlar .isci-ad{font-weight:600;color:var(--metin)}
+.durum-adimlar .rozet{font-size:10.5px;font-family:var(--mono);color:var(--soluk);border:1px solid var(--cizgi3);border-radius:6px;padding:1px 6px;line-height:1.5}
+.durum-adimlar .rozet.h1{color:#9DBBFF;border-color:rgba(76,141,255,.35)}
+.durum-adimlar .rozet.h2{color:#C9A7FF;border-color:rgba(160,110,255,.35)}
+.durum-adimlar .rozet.oc{color:#7FD9A8;border-color:rgba(63,185,122,.35)}
+.durum-adimlar .rozet.gm{color:#F5C451;border-color:rgba(245,196,81,.35)}
+.durum-adimlar .rozet.cx{color:#7FD6E6;border-color:rgba(70,180,205,.35)}
+.durum-adimlar .git{color:var(--turuncu);font-size:12px;margin-left:6px;text-decoration:none}
+.durum-adimlar .s{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--soluk)}
+.durum-adimlar .alt-satir{margin:-2px 0 2px 25px;font-size:11.5px;color:var(--soluk);font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){.durum-adimlar .adim i::after{animation:none}}
+/* Arka planda süren işçiler (bilesen/durum-isciler.js): adım çizgisinin altında, tur bitse de kalır. Akan çizgi yok. */
+.durum-isciler{padding:6px 2px 4px;margin:2px 0 4px;border-top:1px solid var(--cizgi3);font-size:12.5px}
+.durum-isciler .isci-baslik{font-size:11px;color:var(--soluk);margin:2px 0 5px}
+.durum-isciler .isci-satir{display:flex;align-items:center;gap:9px;color:var(--soluk);white-space:nowrap;padding:2px 0}
+.durum-isciler .isci-satir i{width:14px;height:14px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:9px;position:relative}
+.durum-isciler .isci-satir.suren i{border:2px solid var(--mavi)}
+.durum-isciler .isci-satir.suren i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--mavi);opacity:0;animation:adim-halka 1.4s ease-out infinite}
+.durum-isciler .isci-satir.bitti i{background:rgba(63,185,122,.16);color:var(--yesil)}
+.durum-isciler .isci-satir.hata i{background:rgba(255,122,89,.16);color:var(--turuncu)}
+.durum-isciler .isci-satir.hata{cursor:pointer}
+.durum-isciler .kim{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden}
+.durum-isciler .ne{overflow:hidden;text-overflow:ellipsis;max-width:280px;display:inline-block;vertical-align:bottom}
+.durum-isciler .isci-ad{font-weight:600;color:var(--metin)}
+.durum-isciler .rozet{font-size:10.5px;font-family:var(--mono);color:var(--soluk);border:1px solid var(--cizgi3);border-radius:6px;padding:1px 6px;line-height:1.5}
+.durum-isciler .rozet.h1{color:#9DBBFF;border-color:rgba(76,141,255,.35)}
+.durum-isciler .rozet.h2{color:#C9A7FF;border-color:rgba(160,110,255,.35)}
+.durum-isciler .rozet.oc{color:#7FD9A8;border-color:rgba(63,185,122,.35)}
+.durum-isciler .rozet.gm{color:#F5C451;border-color:rgba(245,196,81,.35)}
+.durum-isciler .rozet.cx{color:#7FD6E6;border-color:rgba(70,180,205,.35)}
+.durum-isciler .s{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--soluk)}
+.durum-isciler .alt-satir{margin:0 0 2px 23px;font-size:11.5px;color:var(--soluk);font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){.durum-isciler .isci-satir.suren i::after{animation:none}}

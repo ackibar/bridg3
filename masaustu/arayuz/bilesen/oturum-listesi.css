@@ -1,0 +1,115 @@
+/* Oturum listesi düzeni (oturum-listesi-arayuz.js): katlanır gruplar, sabitlenenler,
+   etiket noktaları ve sağ tık menüsü. Etiket renkleri macOS Finder etiketlerine yakın, koyu zeminde okunur tonlar. */
+:root { --et-kirmizi: #FF5F57; --et-turuncu: #FF9F0A; --et-sari: #FFD60A; --et-yesil: #32D74B; --et-mavi: #0A84FF; --et-mor: #BF5AF2; --et-gri: #98989D; }
+.od-nokta { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.od-nokta.kirmizi { --r: var(--et-kirmizi); } .od-nokta.turuncu { --r: var(--et-turuncu); }
+.od-nokta.sari { --r: var(--et-sari); } .od-nokta.yesil { --r: var(--et-yesil); }
+.od-nokta.mavi { --r: var(--et-mavi); } .od-nokta.mor { --r: var(--et-mor); } .od-nokta.gri { --r: var(--et-gri); }
+.od-nokta { background: var(--r, var(--soluk2)); }
+
+/* Gruplar */
+.od-grup { display: flex; flex-direction: column; gap: 2px; }
+.od-grup + .od-grup { margin-top: 6px; }
+.od-baslik { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; cursor: pointer; padding: 6px 8px 4px 4px; border-radius: 6px;
+  font-size: 11px; font-weight: 600; color: var(--soluk); letter-spacing: .06em; text-transform: uppercase; text-align: left; }
+.od-baslik:hover { color: var(--metin2); }
+.od-ok { width: 0; height: 0; border-left: 4px solid currentColor; border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; transition: transform .12s; flex: none; margin: 0 2px; }
+.od-baslik[aria-expanded="true"] .od-ok { transform: rotate(90deg); }
+.od-ad { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Grup adları kullanıcınındır: büyük harfe çevrilmez. */
+.od-grup[data-tur="grup"] .od-ad { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.od-sayi { font-weight: 500; letter-spacing: 0; color: var(--soluk2); font-size: 11px; }
+.od-ogeler { display: flex; flex-direction: column; gap: 2px; }
+.od-sabit { padding-bottom: 6px; border-bottom: 1px solid var(--cizgi); }
+.od-raptiye { display: inline-flex; color: var(--soluk); }
+.od-sabit .o-sat[draggable="true"] { cursor: grab; }
+.od-tasiniyor { opacity: .45; }
+.od-birak-ust { box-shadow: inset 0 2px 0 var(--mavi); border-radius: 10px; }
+.od-birak-alt { box-shadow: inset 0 -2px 0 var(--mavi); border-radius: 10px; }
+
+/* Satırdaki etiket noktaları (başlığın sağında, ayrık) */
+.od-noktalar { display: inline-flex; flex: none; align-items: center; gap: 3px; }
+
+/* Sohbet üst çubuğundaki etiket düğmesi */
+.od-ust { display: inline-flex; align-items: center; gap: 4px; height: 32px; min-width: 32px; justify-content: center; padding: 0 8px; border-radius: 16px; border: 1px solid var(--cizgi3); background: var(--yuzey2); color: var(--soluk); cursor: pointer; }
+.od-ust:hover { color: var(--metin); }
+.od-ust .od-nokta { width: 9px; height: 9px; }
+
+/* Menü */
+.od-menu { position: fixed; z-index: 30; min-width: 200px; padding: 6px; border-radius: 12px; background: var(--yuzey); border: 1px solid var(--cizgi3); box-shadow: 0 12px 40px #0009; display: flex; flex-direction: column; }
+.od-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--metin); font-size: 13px; text-align: left; cursor: pointer; }
+.od-menu button:hover, .od-menu button:focus-visible { background: var(--yuzey2); outline: 0; }
+.od-menu button span:nth-child(2) { flex: 1; }
+.od-menu .od-nokta { width: 10px; height: 10px; }
+.od-tik { color: var(--mavi); font-size: 12px; width: 12px; text-align: center; }
+.od-ayrac { height: 1px; background: var(--cizgi2); margin: 5px 4px; }
+.od-menu-bas { font-size: 11px; color: var(--soluk); letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px 2px; }
+
+/* Ayarlar: etiket adları */
+.od-ayar { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.od-ayar-satir { display: flex; align-items: center; gap: 10px; }
+.od-ayar-satir .od-nokta { width: 12px; height: 12px; }
+.od-ayar-satir .girdi { flex: 1; min-width: 0; }
+
+/* Tek satırlı oturum satırı (tekSatir): aynı yükseklikte yaklaşık iki kat oturum. Alt satır gizli, ayrıntı ipucunda. */
+.oturum-liste .od-tek { border-radius: 8px; padding-right: 6px; }
+.oturum-liste .od-tek .o { padding: 5px 4px 5px 10px; border-radius: 8px; gap: 0; }
+.oturum-liste .od-tek .o > span { display: none; }
+.oturum-liste .od-tek .o b { font-size: 13.5px; gap: 6px; line-height: 20px; }
+.oturum-liste .od-tek .o b .o-ad { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.oturum-liste .od-ogeler { gap: 1px; }
+.od-isaret { display: inline-flex; flex: none; flex-shrink: 0; align-items: center; gap: 5px; margin-left: 2px; }
+.od-isaret .od-raptiye { color: var(--soluk2); }
+.od-kisi { font-size: 10.5px; font-weight: 600; color: var(--soluk); background: var(--yuzey2); border: 1px solid var(--cizgi3); border-radius: 5px; padding: 0 5px; line-height: 15px; }
+.od-durum { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.od-durum.izin { background: var(--turuncu); }
+.od-durum.calisiyor { background: var(--mavi); animation: od-nabiz 1.2s ease-in-out infinite; }
+@keyframes od-nabiz { 50% { opacity: .35; transform: scale(.8); } }
+.od-bos-simge { width: 12px; flex: none; }
+.od-menu button:disabled { opacity: .45; cursor: default; background: none; }
+.od-sol { display: inline-flex; flex: none; align-items: center; justify-content: flex-start; gap: 3px; min-width: 18px; }
+.od-sol:empty { min-width: 8px; }
+.od-sol .od-noktalar { gap: 3px; }
+
+/* Arama kutusu (oturum-arama.js): oturum listesinin üstünde tek kutu */
+.ara-kutu { flex: none; padding: 0 12px 8px; }
+.ara-kutu .oturum-ara { display: block; width: 100%; box-sizing: border-box; margin-bottom: 0; height: 30px; padding: 0 10px; font-size: 12.5px; background: var(--yuzey2); border: 1px solid var(--cizgi3); border-radius: 8px; outline: 0; -webkit-appearance: none; appearance: none; }
+.ara-kutu .oturum-ara::placeholder { color: var(--soluk2); }
+.ara-kutu .oturum-ara::-webkit-search-cancel-button { opacity: .5; }
+.ara-kutu .oturum-ara:focus { border-color: var(--mavi); }
+/* İçerikte eşleşen satırın altındaki kısa parça */
+.oturum-liste .od-tek .o .od-parca { display: block; font-size: 11.5px; line-height: 16px; color: var(--soluk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 24px; margin-top: 1px; }
+.od-parca mark { background: none; color: var(--metin); font-weight: inherit; }
+
+/* İşçi oturumları aç/kapası: seçici dilinde küçük düğme; gizliyken yanında sayı */
+.od-isci { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; margin-left: auto; border: 1px solid var(--cizgi2); border-radius: 6px; background: none; color: var(--soluk); font-size: 11px; cursor: pointer; }
+.od-isci:hover { color: var(--metin2); }
+.od-isci[aria-pressed="true"] { background: var(--cizgi3); border-color: transparent; color: var(--metin); }
+.od-isci-sayi { font-size: 10.5px; color: var(--metin2); font-variant-numeric: tabular-nums; }
+/* Gizli işçi izin/soru bekliyor: listenin başında ince satır */
+.od-dikkat { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 10px; margin-bottom: 4px; border: 0; border-radius: 8px; background: none; color: var(--metin2); font-size: 12px; text-align: left; cursor: pointer; }
+.od-dikkat:hover { background: var(--yuzey2); }
+
+/* Kullanıcı grupları (oturum-gruplari.js) */
+.od-yeni-grup { align-self: flex-start; margin: 4px 0 0 0; padding: 3px 8px 3px 6px; border: 0; border-radius: 6px; background: none; color: var(--soluk); font-size: 12px; cursor: pointer; }
+.od-yeni-grup:hover { color: var(--metin2); background: var(--yuzey2); }
+.od-grup.od-birak-grup { box-shadow: inset 0 0 0 1px var(--mavi); border-radius: 8px; background: var(--mavi-zemin); }
+.od-baslik.od-birak-ust { box-shadow: inset 0 2px 0 var(--mavi); }
+.od-baslik.od-birak-alt { box-shadow: inset 0 -2px 0 var(--mavi); }
+.od-menu .od-alt-ok { color: var(--soluk); font-size: 14px; line-height: 1; }
+.od-menu .od-alt { position: absolute; z-index: 31; }
+.od-menu button[aria-expanded="true"] { background: var(--yuzey2); }
+.od-menu .od-tehlike { color: var(--turuncu); }
+
+/* Yerinde düzenleme (satır ve grup adı): satırın başlık alanının üstünde */
+.od-yerinde { position: fixed; z-index: 40; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--mavi); border-radius: 7px; background: var(--yuzey2); color: var(--metin); font: inherit; font-size: 13.5px; outline: 0; }
+.od-yerinde::placeholder { color: var(--soluk2); }
+
+/* Kaldığın işler (bilesen/kaldigin-isler.js): başka cihazda bırakılan işler, oturum listesinin üstünde. */
+.kaldigin { margin: 0; }
+.kaldigin-bas { font-size: .78em; color: var(--soluk, #8a8a93); padding: 4px 10px; text-transform: none; }
+.kaldigin-sat .o { flex: 1; min-width: 0; }
+.kaldigin-durum { display: block; font-size: .76em; margin-top: 2px; }
+.kaldigin-durum.uyari { color: var(--kota-sari, #F5C451); }
+.kaldigin-durum.bilgi { color: var(--soluk, #8a8a93); }
+.kaldigin-eylem { display: flex; gap: 4px; flex-shrink: 0; }

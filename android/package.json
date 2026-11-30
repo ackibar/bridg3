@@ -1,0 +1,24 @@
+{
+  "name": "bridg3",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bridg3: Cihaz Köprüsü'nün Android uygulaması (Capacitor kabuğu, arayüz ../sunucu/public)",
+  "scripts": {
+    "hazirla": "node hazirla.mjs",
+    "sync": "node hazirla.mjs && cap sync android",
+    "apk": "node hazirla.mjs && cap sync android && cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew -q assembleRelease"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "10.0.0",
+    "@capacitor-mlkit/barcode-scanning": "8.2.1",
+    "@capacitor/android": "8.5.3",
+    "@capacitor/app": "8.1.1",
+    "@capacitor/browser": "8.0.5",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/push-notifications": "8.1.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.3",
+    "esbuild": "0.28.2"
+  }
+}

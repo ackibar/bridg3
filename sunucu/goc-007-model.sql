@@ -1,0 +1,1 @@
+ALTER TABLE komutlar ADD COLUMN model TEXT;

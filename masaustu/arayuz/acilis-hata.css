@@ -1,0 +1,6 @@
+/* Açılış hatası paneli (acilis.js): stil.css yüklenemese de okunur kalsın diye değişkenlerin yedek değerleri var. */
+.acilis-hata { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px; text-align: center; background: var(--zemin, #0A0A0B); color: var(--metin, #EDEDEF); font: 14px/1.45 -apple-system, 'Segoe UI', sans-serif; -webkit-app-region: drag; }
+.acilis-hata h1 { margin: 0; font-size: 18px; font-weight: 600; }
+.acilis-hata p { margin: 0; max-width: 480px; color: var(--soluk2, #9A9AA2); word-break: break-word; }
+.acilis-hata button { -webkit-app-region: no-drag; margin-top: 6px; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--cizgi3, #3A3A40); background: var(--yuzey2, #151517); color: inherit; font: inherit; cursor: pointer; }
+.acilis-hata button:hover { background: var(--secili, #1E1E22); }

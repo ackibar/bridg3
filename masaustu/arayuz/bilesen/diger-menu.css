@@ -1,0 +1,18 @@
+/* Sol menüde Ayarlar'ın üstündeki "Diğer" (⋯) ve açılır menüsü (diger-menu.js). Pano kullanım panelinin kalıbında. */
+.menu button.dm-dugme.acik { color: var(--metin2); background: var(--yuzey2); }
+.dm-pano { position: fixed; z-index: 25; width: 260px; padding: 6px; border-radius: 14px; background: var(--yuzey); border: 1px solid var(--cizgi3); box-shadow: 0 12px 40px #0009; display: flex; flex-direction: column; gap: 2px; }
+.dm-oge { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 10px; background: none; color: var(--metin2); text-align: left; cursor: pointer; font: inherit; }
+.dm-oge:hover, .dm-oge:focus-visible { background: var(--yuzey2); color: var(--metin); }
+.dm-kutu { width: 32px; height: 32px; flex: none; border-radius: 9px; display: grid; place-items: center; background: var(--secili); color: var(--metin2); }
+.dm-oge.bekliyor .dm-kutu { color: var(--turuncu); }
+.dm-ic { display: flex; flex-direction: column; min-width: 0; }
+.dm-ic b { font-weight: 600; font-size: 14px; }
+.dm-ic small { font-size: 12px; color: var(--soluk2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-oge.bekliyor small { color: var(--turuncu-acik); }
+.dm-ayrac { height: 1px; margin: 4px 8px; background: var(--cizgi2); }
+.dm-makineler { display: flex; flex-direction: column; gap: 4px; padding: 4px 10px; }
+.dm-bas { font-size: 11px; color: var(--soluk); letter-spacing: .06em; text-transform: uppercase; padding-bottom: 2px; }
+.dm-makine { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--metin2); }
+.dm-makine b { font-weight: 600; flex: none; }
+.dm-makine small { margin-left: auto; font-size: 12px; color: var(--soluk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dm-oge[data-dm="acil"] .dm-kutu { color: var(--kirmizi-acik); }

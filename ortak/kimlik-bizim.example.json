@@ -1,0 +1,21 @@
+{
+  "istasyonAdresleri": {
+    "yayin": "https://yayin-merkezi.example.com",
+    "tezgah": "https://tezgah.example.com"
+  },
+  "yerelModel": {
+    "id": "mlx-mtp",
+    "ad": "Local model",
+    "kart": "Local model",
+    "baglam": 32768,
+    "cikti": 8192,
+    "sunucu": {
+      "komut": "~/.local/bin/model-server",
+      "arg": ["serve", "~/yerel-modeller/model", "--drafter", "~/yerel-modeller/drafter.safetensors", "--port", "8090", "--model-id", "mlx-mtp", "--max-tokens", "8192"],
+      "ortam": { "LAMQ_GLOBAL_KV": "q4" },
+      "gerekli": ["~/.local/bin/model-server", "~/yerel-modeller", "~/yerel-modeller/model", "~/yerel-modeller/drafter.safetensors"],
+      "port": 8090,
+      "hazir_sn": 300
+    }
+  }
+}

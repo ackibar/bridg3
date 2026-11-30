@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src bridg3:; style-src bridg3: 'unsafe-inline'; font-src bridg3:; img-src bridg3: data:; connect-src bridg3:; base-uri 'none'; form-action 'none'">
+<title>Bridg3</title>
+<link rel="stylesheet" href="/katman/katman.css">
+</head>
+<body>
+<button type="button" class="hap" id="hap" hidden></button>
+<main class="panel" id="panel" hidden>
+  <header class="ust" id="ust">
+    <span class="logo-k" id="logo"></span>
+    <div class="baslik"><b>Bridg3</b><small id="kisayol"></small><small id="profil" class="profil" hidden></small></div>
+    <div class="ust-dug">
+      <select id="hesap" class="hesap" hidden></select>
+      <button type="button" id="yeni" class="ik"></button>
+      <button type="button" id="tema" class="ik">◐</button>
+      <button type="button" id="kucult" class="ik">—</button>
+    </div>
+  </header>
+  <section class="baglam" id="baglam">
+    <span class="nokta"></span><span class="satir" id="baglam-satir"></span>
+    <label class="anahtar"><input type="checkbox" id="baglam-ac"><span id="baglam-yazi"></span></label>
+  </section>
+  <section class="eylemler" id="eylemler"></section>
+  <section class="sohbet" id="sohbet"></section>
+  <div class="uyari" id="uyari" hidden></div>
+  <section class="ekler" id="ekler"></section>
+  <footer class="giris">
+    <div class="araclar">
+      <button type="button" id="pano" class="arac"></button>
+      <button type="button" id="ekran" class="arac"></button>
+      <button type="button" id="bridg3te" class="arac sag"></button>
+    </div>
+    <div class="kutu">
+      <textarea id="girdi" rows="1" spellcheck="false"></textarea>
+      <button type="button" id="mik" class="mik" aria-label="Mikrofon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <span id="mik-sure" class="mik-sure" hidden><i></i>0:00</span>
+      <button type="button" id="gonder" class="gonder"></button>
+    </div>
+  </footer>
+</main>
+<script type="module" src="/katman/katman.js"></script>
+</body>
+</html>

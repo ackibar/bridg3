@@ -1,0 +1,38 @@
+/* Açık sekmeler çubuğu (sekme-cubugu.js): sohbetin sağ tarafının üst şeridinde; şeridin boş yeri pencereyi sürüklemeye
+   devam eder. Etkin bölmedeki sekme mavi çizgili, başka bölmede açık olan sekme parlak yazılı (yanında bölme no'su). */
+.sk-serit { display: flex; align-items: stretch; min-width: 0; padding: 0 8px 0 6px; }
+.win .sk-serit { padding-right: 146px; } /* Windows'ta sağdaki pencere düğmeleri */
+.sk-cubuk { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.sk-cubuk > button, .sk { -webkit-app-region: no-drag; }
+.sk-panel, .sk-yeni { flex: none; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--soluk2); cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+.sk-panel:hover, .sk-yeni:hover { background: var(--yuzey2); color: var(--metin); }
+.sk-panel[aria-pressed="false"] { color: var(--mavi); }
+.sk-liste { display: flex; align-items: flex-end; align-self: stretch; gap: 2px; flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.sk-liste::-webkit-scrollbar { display: none; }
+.sk { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 112px; max-width: 200px; height: 30px; padding: 0 4px 0 10px; position: relative;
+  border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--soluk2); font-size: 12.5px; cursor: pointer; user-select: none; }
+.sk:hover { background: var(--yuzey); color: var(--metin2); }
+.sk.gorunur { color: var(--metin2); }
+.sk.etkin { background: var(--yuzey2); border-color: var(--cizgi2); color: var(--metin); }
+.sk.etkin::after { content: ''; position: absolute; top: 0; left: 8px; right: 8px; height: 2px; border-radius: 2px; background: var(--mavi); }
+.sk-ad { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk .nokta { flex: none; }
+.sk.izin .nokta { background: var(--turuncu); }
+.sk.calisiyor .nokta { animation: od-nabiz 1.2s ease-in-out infinite; }
+.sk-bolme { flex: none; font-size: 10px; line-height: 13px; padding: 0 3px; border: 1px solid var(--cizgi3); border-radius: 4px; color: var(--soluk); }
+.sk-kapat { flex: none; width: 20px; height: 20px; border: 0; border-radius: 5px; background: none; color: var(--soluk2); cursor: pointer; font-size: 15px; line-height: 1; display: grid; place-items: center; opacity: 0; }
+.sk:hover .sk-kapat, .sk.etkin .sk-kapat, .sk-kapat:focus-visible, .sk-kapat.sk-raptiye { opacity: 1; }
+.sk-kapat:hover { background: var(--cizgi3); color: var(--metin); }
+.sk.sabit { min-width: 0; max-width: 160px; }
+.sk.tasiniyor { opacity: .45; }
+.sk.birak-on { box-shadow: inset 2px 0 0 var(--mavi); }
+.sk.birak-arka { box-shadow: inset -2px 0 0 var(--mavi); }
+.sk-menu { min-width: 190px; }
+
+/* Oturum paneli katlı: ince bir şerit kalır, tıklayınca açılır (150ms geçiş) */
+.sohbet.panel-kapali > .oturumlar { width: 28px !important; min-width: 28px; max-width: 28px; overflow: hidden; }
+.sohbet.panel-kapali > .oturumlar > :not(.serit):not(.oturumlar-serit) { display: none !important; }
+.sk.menude { background: var(--yuzey2); border-color: var(--mavi); color: var(--metin); }
+.sk-raptiye { color: var(--metin2); }
+.sk-bolme { margin-right: 2px; }
+.sk.calisiyor .nokta { background: var(--mavi); }

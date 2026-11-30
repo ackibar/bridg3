@@ -1,0 +1,10 @@
+{
+  "_aciklama": "Kendi kurulumu paketinin yalın oturum kategori sözlüğü (ortak/kimlik.cjs kendiPaketi). Kişiye, müşteriye ya da projeye özel ad yok; bizim kurulum oturum-kategori-sozluk.json kullanır.",
+  "kategoriler": ["Diğer"],
+  "varsayilan": { "kategori": "Diğer", "alt_konu": "Genel" },
+  "kategoriVarsayilanAlt": { "Diğer": "Genel" },
+  "birlesim": {},
+  "altKonular": { "Diğer": ["Genel"] },
+  "cwdKurallari": [],
+  "kurallar": []
+}

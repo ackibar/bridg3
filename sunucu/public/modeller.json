@@ -1,0 +1,29 @@
+{
+  "_aciklama": "Sağlayıcı başına seçilebilen modeller ve eforlar. Tek kaynak: masaüstü seçicisi (/ortak/modeller.json kopyası) ve yerel işçiler (ajan.js, codex.js, opencode-arka.js) buradan okur. Değişince: node ortak/dil/kopyala.mjs. ad: model kimliği; eforlar boşsa efor seçilmez (Gemini CLI efor almaz). Adlar Gemini CLI, ~/.codex/models_cache.json ve opencode zincirinden.",
+  "claude": {
+    "modeller": [["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"], ["fable", "Fable"]],
+    "eforlar": ["low", "medium", "high", "xhigh", "max"]
+  },
+  "gemini": {
+    "modeller": [["gemini-4-argon", "Gemini 4 Argon"], ["gemini-3.8-flash", "Gemini 3.8 Flash"]],
+    "eforlar": [],
+    "varsayilan": "gemini-4-argon"
+  },
+  "codex": {
+    "modeller": [["gpt-6-astra", "GPT-6 Astra"], ["gpt-6-luna", "GPT-6 Luna"], ["gpt-5.6-terra", "GPT-5.6 Terra"], ["gpt-5.6-luna", "GPT-5.6 Luna"]],
+    "eforlar": ["low", "medium", "high", "xhigh", "max"],
+    "varsayilan": "gpt-6-astra",
+    "varsayilan_efor": "medium"
+  },
+  "opencode": {
+    "modeller": [
+      ["opencode/deepseek-v4.1-flash-free", "DeepSeek Flash (ücretsiz)"],
+      ["openrouter/thinkingmachines/inkling-small:free", "Inkling (ücretsiz)"],
+      ["openrouter/nvidia/nemotron-3.5-super-vl:free", "Nemotron (ücretsiz)"],
+      ["opencode/glm-5.3-flash-free", "GLM Flash (ücretsiz)"],
+      ["opencode/big-pickle", "Big Pickle (ücretsiz)"]
+    ],
+    "eforlar": [],
+    "varsayilan": "opencode/deepseek-v4.1-flash-free"
+  }
+}

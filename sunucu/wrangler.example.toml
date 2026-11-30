@@ -1,0 +1,50 @@
+# Kendi Cloudflare hesabınla isteğe bağlı bulut sunucu kurmak için ÖRNEK ayar dosyası.
+# Kullanım / Usage: copy this file to wrangler.toml and fill in the <...> placeholders
+# (wrangler.toml is git-ignored). Steps: README.md, "Optional cloud server".
+# Gizli değerler (VAPID özel anahtarı vb.) BURAYA YAZILMAZ; yalnız `wrangler secret put` ile girilir.
+
+name = "<kendi-worker-adin>"          # örn. bridg3-benim; adres <ad>.<hesap-alt-alan-adin>.workers.dev olur
+main = "src/index.js"
+workers_dev = true
+preview_urls = false
+compatibility_date = "2026-09-01"
+
+[[d1_databases]]
+binding = "DB"                         # kodun beklediği ad, değiştirme
+database_name = "<d1-veritabani-adin>" # `wrangler d1 create` ile açtığın ad
+database_id = "<d1-database-id>"       # d1 create çıktısındaki kimlik
+
+[[r2_buckets]]
+binding = "DOSYA"                      # kodun beklediği ad, değiştirme
+bucket_name = "<r2-kova-adin>"         # `wrangler r2 bucket create` ile açtığın ad
+
+[triggers]
+crons = ["17 3 * * *", "0 17 * * *", "*/5 * * * *"] # temizlik; günlük özet; rutinler
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+# VAPID genel anahtarı gizli değildir ama sana özeldir: kendi anahtar çiftini üretip genel kısmını buraya koy.
+VAPID_ACIK = "<vapid-genel-anahtarin>"
+VAPID_KONU = "https://<kendi-worker-adresin>"
+# YAYIN_KOKEN (Yayın Merkezi adresi) yalnız ayrı bir Yayın Merkezi Worker'ın varsa gerekir; yoksa bu satırı sil.
+# YAYIN_KOKEN = "https://<yayin-merkezi-adresin>"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "YAYIN"
+class_name = "Yayin"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Yayin"]
+
+# Gizliler (toml'a YAZMA), her biri ayrı komutla sorulup girilir (kodun okuduğu adlar):
+#   VAPID_OZEL  ANAHTAR  ANAHTAR_ESKI  KAPI_ID  KAPI_GIZLI  FCM_HESAP
+#   örn: wrangler secret put VAPID_OZEL
+# Kullanmadığın özellik için ilgili gizliyi girmen gerekmez.

@@ -1,0 +1,619 @@
+{
+  "surum": 1,
+  "sablon": "bizim-duzen",
+  "_aciklama": "Bugünkü gömülü kuralların birebir dökümü (gömülü varsayılan). Kaynaklar: masaustu/ana/isciler.js HESAP_YUVALARI (yuvalar), yerel/dagitici.js IS/UCRETLI_ISCILER/HESAP_YUVALARI/KADEME-MODEL/ucuz sırası (havuz, kademe_modelleri, dagitim), opencodeKademeler varsayılanı (kolay/yerel izinli kademe), yasak listeleri (yasak_paketleri; taban kodda, ortak/roller.cjs), yerel/opencode-arka.js zinciri (ucretsiz_zincir, Mac-OC2 veri_dizini). Ücretli yedek yine yalnız ayar.opencode_ucretli === true ile.",
+  "roller": [
+    {
+      "id": "yonetici",
+      "ad": "Yönetici",
+      "aciklama": "Ana oturum: işi böler, işçilere dağıtır, sonucu denetler",
+      "tur": "yonetici",
+      "kademe": {
+        "varsayilan": "guclu",
+        "izinli": [
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3",
+          "$BELGELER"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "genel",
+      "ad": "Genel işçi",
+      "aciklama": "İkinci Claude hesabı: kod, düzenleme, uzun işler",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "normal",
+        "izinli": [
+          "ucuz",
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "kolay",
+      "ad": "Kolay işler",
+      "aciklama": "Ücretsiz modeller: özet, çeviri, dosya toplama",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "ucuz",
+        "izinli": [
+          "ucuz"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": true,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "kod",
+      "ad": "Kod",
+      "aciklama": "Codex: kod yazma ve inceleme",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "normal",
+        "izinli": [
+          "ucuz",
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "arastirma",
+      "ad": "Araştırma",
+      "aciklama": "Gemini CLI (abonelik girişi)",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "normal",
+        "izinli": [
+          "ucuz",
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "yerel",
+      "ad": "Yerel model",
+      "aciklama": "Bu bilgisayardaki model; yalnız adıyla verilen iş",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "ucuz",
+        "izinli": [
+          "ucuz"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": true,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "agir",
+      "ad": "Ağır işler",
+      "aciklama": "GPU isteyen işler; dolduran yoksa yöneticiye düşer",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "normal",
+        "izinli": [
+          "ucuz",
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [
+        "gpu"
+      ],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    },
+    {
+      "id": "ucretli-api",
+      "ad": "Ücretli API",
+      "aciklama": "Claude API (token başına ücretli); yalnız adıyla seçilince, aylık bütçe ayarda",
+      "tur": "isci",
+      "kademe": {
+        "varsayilan": "normal",
+        "izinli": [
+          "ucuz",
+          "normal",
+          "guclu"
+        ]
+      },
+      "gerekenler": [],
+      "izinler": {
+        "yazma": true,
+        "ag": true,
+        "git_push": false,
+        "silme": false,
+        "disari_gonder": false,
+        "uzak_terminal": false,
+        "klasorler": [
+          "$BRIDG3"
+        ]
+      },
+      "yasak_paketleri": [
+        "silme",
+        "guvenlik"
+      ],
+      "yasaklar": [],
+      "maliyet": {
+        "ucretsiz_once": false,
+        "ucretli_yedek": false,
+        "gunluk_ust": null
+      },
+      "bildirim": {
+        "seviye": "onemli"
+      },
+      "ozel_istem": ""
+    }
+  ],
+  "baglantilar": [
+    {
+      "id": "Mac",
+      "rol": "yonetici",
+      "saglayici": "claude",
+      "cli_yolu": null,
+      "veri_dizini": "~/.claude",
+      "hesap_etiketi": "Hesap 1",
+      "model": "opus",
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true
+    },
+    {
+      "id": "Mac-2",
+      "rol": "genel",
+      "saglayici": "claude",
+      "cli_yolu": null,
+      "veri_dizini": "~/.claude-ikinci",
+      "hesap_etiketi": "Ek hesap",
+      "model": null,
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "yuvalar": [
+        "Mac-2",
+        "Win-2"
+      ],
+      "havuz": {}
+    },
+    {
+      "id": "Mac-CX",
+      "rol": "kod",
+      "saglayici": "codex",
+      "cli_yolu": null,
+      "veri_dizini": null,
+      "hesap_etiketi": "Codex",
+      "model": "gpt-6-astra",
+      "efor": "medium",
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "yuvalar": [
+        "Mac-CX"
+      ],
+      "havuz": {}
+    },
+    {
+      "id": "Mac-GM",
+      "rol": "arastirma",
+      "saglayici": "gemini",
+      "cli_yolu": null,
+      "veri_dizini": null,
+      "hesap_etiketi": "Gemini",
+      "model": "gemini-4-argon",
+      "efor": "medium",
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "yuvalar": [
+        "Mac-GM",
+        "Win-GM"
+      ],
+      "havuz": {
+        "yuvalar": [
+          "Mac-GM",
+          "Win-GM"
+        ]
+      }
+    },
+    {
+      "id": "Mac-OC",
+      "rol": "kolay",
+      "saglayici": "opencode",
+      "cli_yolu": "/opt/homebrew/bin/opencode",
+      "veri_dizini": null,
+      "hesap_etiketi": "OpenCode",
+      "model": "ucretsiz-zincir",
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "yuvalar": [
+        "Mac-OC",
+        "Win-OC"
+      ],
+      "havuz": {
+        "yuvalar": [
+          "Mac-OC",
+          "Win-OC"
+        ]
+      }
+    },
+    {
+      "id": "Mac-OC2",
+      "rol": "kolay",
+      "saglayici": "opencode",
+      "cli_yolu": "/opt/homebrew/bin/opencode",
+      "veri_dizini": "~/.opencode-2/data",
+      "hesap_etiketi": "OpenCode 2",
+      "model": "ucretsiz-zincir",
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "yuvalar": [
+        "Mac-OC2"
+      ],
+      "havuz": {
+        "yuvalar": [
+          "Mac-OC2"
+        ]
+      }
+    },
+    {
+      "id": "Mac-OR",
+      "rol": "kolay",
+      "saglayici": "openrouter",
+      "cli_yolu": "/opt/homebrew/bin/opencode",
+      "veri_dizini": null,
+      "hesap_etiketi": "OpenRouter",
+      "model": "ucretsiz-zincir",
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "yuvalar": [
+        "Mac-OR"
+      ],
+      "havuz": {
+        "yuvalar": [
+          "Mac-OR"
+        ]
+      }
+    },
+    {
+      "id": "Mac-Yerel",
+      "rol": "yerel",
+      "saglayici": "yerel",
+      "cli_yolu": "/opt/homebrew/bin/opencode",
+      "veri_dizini": null,
+      "hesap_etiketi": null,
+      "model": "yerel/mlx-mtp",
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "yuvalar": [
+        "Mac-Yerel"
+      ],
+      "havuz": {}
+    },
+    {
+      "id": "Mac-API",
+      "rol": "ucretli-api",
+      "saglayici": "claude-api",
+      "cli_yolu": null,
+      "veri_dizini": "~/.claude-api",
+      "hesap_etiketi": "Claude API",
+      "model": null,
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "havuz": {
+        "yuvalar": [
+          "Mac-API"
+        ],
+        "ucretli": true
+      }
+    },
+    {
+      "id": "Mac-GA",
+      "rol": "ucretli-api",
+      "saglayici": "gemini-api",
+      "cli_yolu": "/usr/local/bin/gemini",
+      "veri_dizini": "~/.cihaz-koprusu-ga",
+      "hesap_etiketi": "Gemini API",
+      "model": null,
+      "efor": null,
+      "cihaz": "Mac",
+      "yedek_sira": [],
+      "aktif": true,
+      "havuz": {
+        "yuvalar": [
+          "Mac-GA"
+        ],
+        "ucretli": true
+      }
+    }
+  ],
+  "kademe_modelleri": {
+    "claude": {
+      "ucuz": "haiku",
+      "normal": "sonnet",
+      "guclu": "opus"
+    }
+  },
+  "yasak_paketleri": {
+    "silme": [
+      "rm",
+      "rmdir",
+      "unlink",
+      "shred",
+      "srm",
+      "trash",
+      "sudo",
+      "dd",
+      "diskutil",
+      "git clean",
+      "git reset --hard",
+      "git push --force",
+      "git push -f",
+      "git branch -D",
+      "git branch -d",
+      "git checkout --",
+      "git restore",
+      "git stash drop",
+      "git stash clear",
+      "git worktree remove",
+      "git rm",
+      "Remove-Item",
+      "ri",
+      "del",
+      "erase",
+      "rd",
+      "Clear-RecycleBin",
+      "Format-Volume",
+      "cmd /c del",
+      "cmd /c rd",
+      "cmd /c rmdir"
+    ],
+    "guvenlik": [
+      "git push",
+      "wrangler deploy",
+      "npx wrangler deploy",
+      "wrangler publish",
+      "npx wrangler publish",
+      "wrangler d1",
+      "npx wrangler d1",
+      "wrangler secret",
+      "npx wrangler secret",
+      "wrangler r2",
+      "npx wrangler r2",
+      "wrangler kv",
+      "npx wrangler kv",
+      "npx vercel",
+      "firebase deploy",
+      "eas submit",
+      "fastlane",
+      "ssh",
+      "scp",
+      "sftp",
+      "rsync -e ssh",
+      "security",
+      "launchctl",
+      "crontab",
+      "pkill",
+      "killall",
+      "shutdown",
+      "reboot",
+      "bash -c",
+      "sh -c",
+      "zsh -c",
+      "eval",
+      "node yerel/kopru.js guvenli-yeniden-baslat",
+      "node yerel/kopru.js kur",
+      "kopru guvenli-yeniden-baslat",
+      "kopru kur",
+      "Stop-Process",
+      "Restart-Computer",
+      "Stop-Computer",
+      "schtasks",
+      "reg add",
+      "reg delete",
+      "powershell -c",
+      "powershell -Command",
+      "cmd /c"
+    ]
+  },
+  "ucretsiz_zincir": {
+    "yuva_birincil": {
+      "A": "opencode/deepseek-v4.1-flash-free",
+      "B": "openrouter/thinkingmachines/inkling-small:free"
+    },
+    "ucretli_yedek_model": "openrouter/deepseek/deepseek-v4.1-flash"
+  },
+  "dagitim": {
+    "ucuz_once": [
+      "Mac-OR"
+    ]
+  }
+}

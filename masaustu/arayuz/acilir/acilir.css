@@ -1,0 +1,77 @@
+/* Açılır bildirim (ana/acilir.js): saydam pencerede sağ alt köşeye yaslı kart yığını. Bridg3 koyu tasarımı (stil.css). */
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400 700; font-display: block;
+  src: url(/yazi/dm-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400 700; font-display: block;
+  src: url(/yazi/dm-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --yuzey: #111113; --yuzey2: #151517; --cizgi2: #232326; --cizgi3: #2A2A2E;
+  --metin: #EDEDEF; --metin2: #CFCFD4; --soluk: #9A9AA2; --soluk2: #8A8A92;
+  --mavi: #4C8DFF; --turuncu: #FF7A59; --yesil: #3FB97A; --kirmizi-acik: #F2A3A3;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; color: var(--metin); font: 14px/1.4 'DM Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none; cursor: default; }
+svg.simge { flex: none; display: block; }
+
+/* Yığın alttan dolar: en yeni kart en altta, köşede. Gölge payı için iç boşluk: kartın gölgesi (aşağıda .kart) bu boşluğa
+   sığmalı; sığmazsa pencere kenarında kesilir ve köşelerde düz, köşeli gölge görünür. Yan boşluk değişirse ana/acilir.js GEN de. */
+.yigin { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 14px 18px 24px; }
+
+.fazla { align-self: flex-end; cursor: pointer; font: inherit; padding: 3px 10px; border-radius: 999px; background: rgba(21, 21, 23, .94); border: 1px solid var(--cizgi3); color: var(--soluk); font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.sessiz { align-self: flex-end; cursor: pointer; font: 600 12px 'DM Sans', system-ui, sans-serif; padding: 5px 10px; border-radius: 999px; background: rgba(21, 21, 23, .96); border: 1px solid var(--cizgi3); color: var(--soluk); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+.sessiz[hidden] { display: none; }
+
+.kart { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 0 11px; padding: 12px 34px 12px 12px; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(180deg, #19191C 0%, #141416 100%); border: 1px solid var(--cizgi3);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .04) inset; overflow: hidden; /* yanda 16, altta 22, üstte 10 px: .yigin boşluğuna sığar */
+  animation: gir .38s cubic-bezier(.2, .9, .25, 1.05) both; }
+.kart:hover { border-color: #3A3A40; }
+.kart.cikiyor { animation: cik .22s ease-in both; pointer-events: none; }
+.kart.guncel { animation: titre .35s ease-out both; }
+@keyframes gir { from { transform: translateY(120%); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes cik { to { transform: translateX(110%); opacity: 0; } }
+@keyframes titre { 0% { transform: translateY(4px); } 100% { transform: none; } }
+
+.kart .logo-k { grid-row: 1 / span 3; width: 34px; height: 34px; border-radius: 10px; background: #0D0D0F; border: 1px solid var(--cizgi2); display: grid; place-items: center; }
+.kart .logo-k svg.logo { width: 24px; height: 24px; }
+
+.kaynak { display: flex; align-items: center; gap: 6px; min-width: 0; color: #B4B4BB; font-size: 12px; font-weight: 500; line-height: 16px; }
+.kaynak .simge { color: var(--soluk); }
+.kaynak .ad { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hesap-rozet { flex: none; display: inline-flex; align-items: center; height: 16px; padding: 0 5px; border-radius: 5px; font-size: 10.5px; font-weight: 600; background: rgba(76, 141, 255, .14); color: var(--mavi); border: 1px solid rgba(76, 141, 255, .35); }
+.hesap-rozet.h2 { background: rgba(255, 122, 89, .14); color: var(--turuncu); border-color: rgba(255, 122, 89, .35); }
+
+.baslik { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 14.5px; font-weight: 600; color: var(--metin); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.baslik .nokta { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--renk, var(--mavi)); }
+.kart.t-izin .baslik .nokta, .kart.t-soru .baslik .nokta, .kart.t-gorev-onay .baslik .nokta { animation: nabiz 1.4s ease-in-out infinite; }
+@keyframes nabiz { 50% { opacity: .45; transform: scale(1.25); } }
+.ozet { margin-top: 2px; color: var(--metin2); font-size: 13px; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ozet:empty { display: none; }
+
+.kapat { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: none; border: 0; color: var(--soluk2); cursor: pointer; padding: 0; }
+.kapat:hover { background: #26262A; color: var(--metin); }
+
+.kart.t-bitti, .kart.t-gorev { --renk: var(--yesil); }
+.kart.t-izin, .kart.t-soru, .kart.t-gorev-onay { --renk: var(--turuncu); }
+.kart.t-gorev-onay .ozet { -webkit-line-clamp: 6; } /* görev metninin ilk ~300 karakteri okunur */
+.kart.t-hata, .kart.t-gorev-hata { --renk: #E5484D; }
+.kart.t-istasyon, .kart.t-ara { --renk: var(--mavi); }
+
+/* Karttan cevap: izin (İzin ver / Reddet), basit sorunun şıkları, "Bridg3'te cevapla" */
+.eylemler { grid-column: 2; display: flex; gap: 6px; margin-top: 9px; }
+.eylemler.secenekler { flex-wrap: wrap; gap: 5px; }
+.secenekler .d { flex: 0 0 auto; padding: 0 10px; font-size: 12px; } /* içeriğe göre; sığmayan şık alt satıra geçer, ad kesilmez */
+.eylemler .d { min-width: 0; max-width: 100%; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--cizgi3); background: #1E1E22; color: var(--metin);
+  font: 600 12.5px/1 'DM Sans', system-ui, sans-serif; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eylemler .d:hover { background: #26262B; border-color: #3A3A40; }
+.eylemler .d.ana { background: var(--mavi); border-color: var(--mavi); color: #08111F; }
+.eylemler .d.ana:hover { background: #6AA0FF; }
+.kart.bekliyor .eylemler { opacity: .5; pointer-events: none; }
+.kart.sonuc { cursor: default; }
+.kart.sonuc .kapat { visibility: hidden; }
+.kart.s-izin, .kart.s-cevap { --renk: var(--yesil); }
+.kart.s-red, .kart.s-gecersiz { --renk: var(--soluk); }
+.kart.sonuc .baslik .nokta { animation: none; }

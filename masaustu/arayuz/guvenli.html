@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Güvenli kip sayfası: hiçbir modüle, sözlüğe ya da stil dosyasına bağlı değildir (arayüz bozulduğunda da açılabilsin).
+     Metinler TR/EN ikisi birden gömülüdür; guvenli.js yalnız dili seçer (navigator.language) ve düğmeleri bağlar. Betik
+     yüklenemezse iki dil de görünür. dil.test.mjs bu dosyada yalnız lang="tr" satırlarını sözlük dışı Türkçe sayar (tara.mjs istisnası). -->
+<html lang="en" data-dil="her-ikisi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src bridg3:; style-src 'unsafe-inline'; connect-src bridg3:">
+<title>Bridg3</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0A0A0B; color: #ECECEF; font: 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 72px 28px; -webkit-app-region: no-drag; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
+  p { margin: 0 0 14px; color: #B4B4BC; }
+  .ozet { color: #ECECEF; word-break: break-word; }
+  code { display: block; padding: 8px 10px; background: #17171A; border-radius: 6px; color: #D8D8DE; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; user-select: all; }
+  .dugmeler { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
+  button { font: inherit; color: #ECECEF; background: #26262B; border: 1px solid #3A3A41; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+  button:hover:not(:disabled) { background: #30303A; }
+  button:disabled { opacity: .45; cursor: default; }
+  .birincil { background: #2F6FED; border-color: #2F6FED; }
+  .birincil:hover:not(:disabled) { background: #3B7BF7; }
+  .not { font-size: 13px; color: #8E8E98; min-height: 20px; }
+  html[data-dil="tr"] [lang="en"], html[data-dil="en"] [lang="tr"] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1><span lang="tr">Güvenli kip</span><span lang="en">Safe mode</span></h1>
+  <p lang="tr">Arayüz birkaç kez yüklenemedi. Ana süreç çalışıyor; sohbetler ve görevler kapanmadı.</p>
+  <p lang="en">The interface failed to load several times. The main process is running; chats and tasks were not closed.</p>
+  <p class="ozet" id="neden"></p>
+  <p><span lang="tr">Günlük dosyası:</span><span lang="en">Log file:</span></p>
+  <code id="gunluk">~/.cihaz-koprusu-masaustu/acilis.log</code>
+  <div class="dugmeler">
+    <button type="button" class="birincil" id="yenile"><span lang="tr">Yeniden yükle</span><span lang="en">Reload</span></button>
+    <button type="button" id="saglam"><span lang="tr">Son sağlam sürümle aç</span><span lang="en">Open last working version</span></button>
+  </div>
+  <p class="not" id="not"></p>
+  <p class="not" id="not-yok" hidden><span lang="tr">Kayıtlı sağlam sürüm yok.</span><span lang="en">No saved working version.</span></p>
+</main>
+<script src="/guvenli.js"></script>
+</body>
+</html>

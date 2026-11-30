@@ -1,0 +1,27 @@
+/* Sol menüdeki kalan kullanım simgesi ve üstüne gelince açılan panel (kullanim-paneli.js). */
+.menu .alt ~ .alt { margin-top: 0; } /* kullanıcı rozeti de altta: ikisi birlikte en alta */
+.kp-pano { position: fixed; z-index: 25; width: 270px; padding: 10px 12px 12px; border-radius: 14px; background: var(--yuzey); border: 1px solid var(--cizgi3); box-shadow: 0 12px 40px #0009; display: flex; flex-direction: column; gap: 10px; }
+.kp-bas { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--soluk); }
+.kp-pano .ipucu { margin: 0; }
+.kp-hesap { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--cizgi2); }
+.kp-hesap-bas { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.kp-hesap-bas b { font-weight: 600; flex: 1; }
+.kp-olcum { font-size: 11px; color: var(--soluk2); }
+.kp-dolu { font-size: 12px; color: var(--kirmizi-acik); }
+.kp-pencere { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 8px; font-size: 12px; }
+.kp-ad { color: var(--soluk); }
+.kp-deger { color: var(--metin2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kp-deger.koyu-yesil { color: var(--kota-koyu-yesil); }
+.kp-deger.acik-yesil { color: var(--kota-acik-yesil); }
+.kp-deger.sari { color: var(--kota-sari); }
+.kp-deger.turuncu { color: var(--kota-turuncu); }
+.kp-deger.kirmizi { color: var(--kota-kirmizi); }
+.kp-pencere.bilinmiyor .kp-deger { color: var(--soluk); font-weight: 400; font-style: italic; }
+.kp-cubuk { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--cizgi2); overflow: hidden; }
+.kp-cubuk i { display: block; height: 100%; border-radius: 3px; background: var(--kota-koyu-yesil); }
+.kp-cubuk.koyu-yesil i { background: var(--kota-koyu-yesil); }
+.kp-cubuk.acik-yesil i { background: var(--kota-acik-yesil); }
+.kp-cubuk.sari i { background: var(--kota-sari); }
+.kp-cubuk.turuncu i { background: var(--kota-turuncu); }
+.kp-cubuk.kirmizi i { background: var(--kota-kirmizi); }
+.kp-sifir { grid-column: 1 / -1; font-size: 11px; color: var(--soluk2); }

@@ -1,0 +1,2 @@
+ALTER TABLE izinler ADD COLUMN veri TEXT;
+ALTER TABLE izinler ADD COLUMN yanit TEXT;

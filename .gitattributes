@@ -1,0 +1,6 @@
+# Sözlük dosyaları satır başına bir anahtar taşır; paralel dalların sona eklediği
+# anahtarlar birleşirken kaybolmasın diye union birleştirme kullanılır.
+ortak/dil/tr.js merge=union
+ortak/dil/en.js merge=union
+sunucu/public/dil/tr.js merge=union
+sunucu/public/dil/en.js merge=union
